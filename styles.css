@@ -1763,53 +1763,27 @@ div:has(> .role-iq-link) { display: flex; flex-direction: column; align-items: f
 }
 .playbook-sections > .pb-card { scroll-margin-top: 124px; }
 
-.pb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.pb-card-head .pb-card-title { margin-bottom: 0; }
 .pb-card-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; line-height: 1.5; }
-.pb-expand-all {
-  font: inherit; font-size: 12px; font-weight: 500;
-  color: var(--cerulean);
-  background: none; border: none; padding: 4px 0;
-  cursor: pointer; white-space: nowrap;
-}
-.pb-expand-all:hover { text-decoration: underline; }
 
-/* Accordion items (decisions and steps) */
-details.pb-acc { display: block; padding: 0; }
-.pb-acc-summary {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px;
-  cursor: pointer;
-  list-style: none;
-  border-radius: var(--radius-md);
-}
-.pb-acc-summary::-webkit-details-marker { display: none; }
-.pb-acc-summary:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+/* Question and step items: a header row, with the body below it */
+.pb-acc { display: block; padding: 0; }
+.pb-acc-summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px 6px; }
 .pb-acc-summary .consideration-q,
 .pb-acc-summary .step-title { flex: 1; margin: 0; }
-.pb-acc-chevron {
-  width: 8px; height: 8px; flex-shrink: 0; margin-right: 4px;
-  border-right: 2px solid var(--text-muted);
-  border-bottom: 2px solid var(--text-muted);
-  transform: rotate(45deg) translateY(-2px);
-  transition: transform .15s ease;
-}
-details.pb-acc[open] > .pb-acc-summary .pb-acc-chevron { transform: rotate(-135deg) translateY(-2px); }
-details.pb-acc > .consideration-body,
-details.pb-acc > .step-body { padding: 0 16px 14px 54px; }
-details.pb-acc .consideration-guidance { font-size: 13.5px; }
-details.pb-acc .step-desc { font-size: 13.5px; line-height: 1.6; }
+.pb-acc > .consideration-body,
+.pb-acc > .step-body { padding: 0 16px 14px 54px; }
+.pb-acc .consideration-guidance { font-size: 13.5px; }
+.pb-acc .step-desc { font-size: 13.5px; line-height: 1.6; }
 
 .step-list { gap: 8px; }
-details.step-item {
+.step-item.pb-acc {
   background: var(--bg-page);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   transition: var(--transition);
 }
-details.step-item:hover, details.consideration-item:hover { border-color: var(--c-border, var(--border-hover)); }
-details.step-item .step-num { margin-top: 0; width: 26px; height: 26px; }
-details.pb-acc[open] { border-color: var(--c-border, var(--border-hover)); background: var(--bg-surface); }
+.step-item.pb-acc:hover { border-color: var(--c-border, var(--border-hover)); }
+.step-item.pb-acc .step-num { margin-top: 0; width: 26px; height: 26px; }
 
 /* Dependencies and pitfalls: full width, laid out in columns */
 #pb-sec-deps .dep-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
@@ -1818,12 +1792,11 @@ details.pb-acc[open] { border-color: var(--c-border, var(--border-hover)); backg
 
 @media (max-width: 600px) {
   .overview-text { padding: 16px; }
-  details.pb-acc > .consideration-body,
-  details.pb-acc > .step-body { padding-left: 16px; }
+  .pb-acc > .consideration-body,
+  .pb-acc > .step-body { padding-left: 16px; }
   .pb-section-nav { flex-wrap: nowrap; overflow-x: auto; }
   .pb-nav-link { white-space: nowrap; }
 }
 @media print {
-  .pb-section-nav, .pb-expand-all { display: none; }
-  .pb-acc-chevron { display: none; }
+  .pb-section-nav { display: none; }
 }
