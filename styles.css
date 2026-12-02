@@ -526,15 +526,16 @@ div:has(> .role-iq-link) { display: flex; flex-direction: column; align-items: f
 }
 
 .overview-text {
-  max-width: 72ch;
-  margin: 4px 0 28px;
-  padding-left: 18px;
-  border-left: 3px solid var(--border);
+  margin: 4px 0 20px;
+  padding: 22px 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .overview-text p { margin: 0; }
 .overview-text p + p { margin-top: 14px; }
-.overview-lead { font-size: 17px; line-height: 1.65; color: var(--text-primary); }
-.overview-para { font-size: 15px; line-height: 1.75; color: var(--text-secondary); }
+.overview-lead { font-size: 17px; line-height: 1.6; color: var(--text-primary); max-width: 90ch; }
+.overview-para { font-size: 15px; line-height: 1.7; color: var(--text-secondary); }
 .overview-text p + .overview-list { margin-top: 8px; }
 .overview-list + p { margin-top: 14px; }
 .overview-list { margin: 0; padding-left: 20px; }
@@ -1714,3 +1715,115 @@ div:has(> .role-iq-link) { display: flex; flex-direction: column; align-items: f
 .draft-pin-btn-cancel:hover { border-color: var(--cerulean); color: var(--cerulean); }
 .draft-pin-btn-submit { background: var(--cerulean); border-color: var(--cerulean); color: #fff; }
 .draft-pin-btn-submit:hover { opacity: .88; }
+
+
+/* ─── Playbook layout: overview cards, section nav, accordions ─────────── */
+.overview-text p + .overview-cards { margin-top: 10px; }
+.overview-cards + p, .overview-cards + .overview-cards { margin-top: 16px; }
+.overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.overview-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.overview-card-label { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.overview-card-text { font-size: 13.5px; line-height: 1.55; color: var(--text-secondary); }
+
+.pb-section-nav {
+  position: sticky; top: 64px; z-index: 20;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 -4px 16px;
+  padding: 10px 4px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border);
+}
+.pb-nav-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.pb-nav-link:hover { color: var(--text-primary); border-color: var(--border-hover); }
+.pb-nav-count {
+  font-size: 11px; font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-page);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.playbook-sections > .pb-card { scroll-margin-top: 124px; }
+
+.pb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.pb-card-head .pb-card-title { margin-bottom: 0; }
+.pb-card-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; line-height: 1.5; }
+.pb-expand-all {
+  font: inherit; font-size: 12px; font-weight: 500;
+  color: var(--cerulean);
+  background: none; border: none; padding: 4px 0;
+  cursor: pointer; white-space: nowrap;
+}
+.pb-expand-all:hover { text-decoration: underline; }
+
+/* Accordion items (decisions and steps) */
+details.pb-acc { display: block; padding: 0; }
+.pb-acc-summary {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-md);
+}
+.pb-acc-summary::-webkit-details-marker { display: none; }
+.pb-acc-summary:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+.pb-acc-summary .consideration-q,
+.pb-acc-summary .step-title { flex: 1; margin: 0; }
+.pb-acc-chevron {
+  width: 8px; height: 8px; flex-shrink: 0; margin-right: 4px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .15s ease;
+}
+details.pb-acc[open] > .pb-acc-summary .pb-acc-chevron { transform: rotate(-135deg) translateY(-2px); }
+details.pb-acc > .consideration-body,
+details.pb-acc > .step-body { padding: 0 16px 14px 54px; }
+details.pb-acc .consideration-guidance { font-size: 13.5px; }
+details.pb-acc .step-desc { font-size: 13.5px; line-height: 1.6; }
+
+.step-list { gap: 8px; }
+details.step-item {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+details.step-item:hover, details.consideration-item:hover { border-color: var(--c-border, var(--border-hover)); }
+details.step-item .step-num { margin-top: 0; width: 26px; height: 26px; }
+details.pb-acc[open] { border-color: var(--c-border, var(--border-hover)); background: var(--bg-surface); }
+
+/* Dependencies and pitfalls: full width, laid out in columns */
+#pb-sec-deps .dep-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.pb-pitfalls { background: #FFFBF0; border-color: var(--amber-border); }
+.pb-pitfalls .pitfall-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+
+@media (max-width: 600px) {
+  .overview-text { padding: 16px; }
+  details.pb-acc > .consideration-body,
+  details.pb-acc > .step-body { padding-left: 16px; }
+  .pb-section-nav { flex-wrap: nowrap; overflow-x: auto; }
+  .pb-nav-link { white-space: nowrap; }
+}
+@media print {
+  .pb-section-nav, .pb-expand-all { display: none; }
+  .pb-acc-chevron { display: none; }
+}

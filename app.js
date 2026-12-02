@@ -439,6 +439,19 @@ function renderPlaybook(id) {
 
     ${renderOverview(pb.overview)}
 
+    <nav class="pb-section-nav" aria-label="Sections in this playbook">
+      ${[
+        ['pb-sec-decisions', 'Before you start', pb.decisions.length],
+        pb.errorHandling ? ['pb-sec-errors', 'Error resolution', pb.errorHandling.scenarios.length] : null,
+        ['pb-sec-steps', 'Implementation steps', pb.steps.filter(s => !s.sameNumberAsPrevious).length],
+        ['pb-sec-deps', 'Dependencies', pb.dependencies.length],
+        ['pb-sec-pitfalls', 'Common pitfalls', pb.pitfalls.length],
+        ['pb-sec-resources', 'Resources', pb.resources.length],
+      ].filter(Boolean).map(([sid, label, n]) =>
+        `<button type="button" class="pb-nav-link" data-target="${sid}">${label}<span class="pb-nav-count">${n}</span></button>`
+      ).join('')}
+    </nav>
+
     <div class="playbook-sections">
 
       <!-- Related questions -->
@@ -455,15 +468,21 @@ function renderPlaybook(id) {
       ` : ''}
 
       <!-- Key considerations -->
-      <div class="pb-card">
-        <div class="pb-card-title">${icon('git-branch')} Things to clarify before you start</div>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.5">Work through these questions with your clinical, technical, and governance leads before implementation begins.</p>
+      <div class="pb-card" id="pb-sec-decisions">
+        <div class="pb-card-head">
+          <div class="pb-card-title">${icon('git-branch')} Things to clarify before you start</div>
+          ${expandAllBtn()}
+        </div>
+        <p class="pb-card-intro">Work through these questions with your clinical, technical, and governance leads before implementation begins. Select a question to read the guidance.</p>
         <div class="consideration-list">
           ${pb.decisions.map((d, i) => `
-            <div class="consideration-item c-${pb.color}">
-              <div class="consideration-num">${i + 1}</div>
+            <details class="consideration-item pb-acc c-${pb.color}">
+              <summary class="pb-acc-summary">
+                <span class="consideration-num">${i + 1}</span>
+                <span class="consideration-q">${d.question}</span>
+                <span class="pb-acc-chevron" aria-hidden="true"></span>
+              </summary>
               <div class="consideration-body">
-                <div class="consideration-q">${d.question}</div>
                 ${d.guidance ? `<div class="consideration-guidance">${d.guidance}</div>` : ''}
                 ${d.options ? `<div class="step-options">${d.options.map(o => `
                   <div class="step-option-card decision-option-card">
@@ -471,14 +490,14 @@ function renderPlaybook(id) {
                     <ul class="step-option-points">${o.points.map(p => `<li>${p}</li>`).join('')}</ul>
                   </div>`).join('')}</div>` : ''}
               </div>
-            </div>
+            </details>
           `).join('')}
         </div>
       </div>
 
       <!-- Validation error resolution (optional, data-driven) -->
       ${pb.errorHandling ? `
-      <div class="pb-card pb-error-handling">
+      <div class="pb-card pb-error-handling" id="pb-sec-errors">
         <div class="pb-card-title">${icon('warning')} Validation error resolution</div>
         <p class="error-handling-intro">${pb.errorHandling.intro}</p>
         <div class="error-scenario-grid">
@@ -514,8 +533,11 @@ function renderPlaybook(id) {
       ` : ''}
 
       <!-- Implementation steps -->
-      <div class="pb-card">
-        <div class="pb-card-title">${icon('stairs')} Implementation steps</div>
+      <div class="pb-card" id="pb-sec-steps">
+        <div class="pb-card-head">
+          <div class="pb-card-title">${icon('stairs')} Implementation steps</div>
+          ${expandAllBtn()}
+        </div>
         ${pb.steps.some(s => s.pedagogy) ? `
         <div class="mode-bar">
           <span class="mode-bar-label">Agent mode</span>
@@ -531,11 +553,14 @@ function renderPlaybook(id) {
             return pb.steps.map(s => {
               if (!s.sameNumberAsPrevious) stepNum++;
               return `
-            <div class="step-item">
-              <div class="step-num c-${pb.color}" style="background:var(--c-bg);color:var(--c-text)">${stepNum}</div>
+            <details class="step-item pb-acc c-${pb.color}">
+              <summary class="pb-acc-summary">
+                <span class="step-num" style="background:var(--c-bg);color:var(--c-text)">${stepNum}</span>
+                <span class="step-title">${s.title}</span>
+                <span class="pb-acc-chevron" aria-hidden="true"></span>
+              </summary>
               <div class="step-body">
                 ${s.pedagogy ? `<div class="pedagogy-scaffold"><span class="pedagogy-label">Before you start</span>${s.pedagogy.scaffold}</div>` : ''}
-                <div class="step-title">${s.title}</div>
                 ${s.description ? `<div class="step-desc">${s.description}</div>` : ''}
                 ${s.options ? `<div class="step-options">${s.options.map(o => `
                   <div class="step-option-card">
@@ -546,7 +571,7 @@ function renderPlaybook(id) {
                 ${s.examples && s.examples.length ? `<div class="example-triggers">${s.examples.map(exampleBtn).join('')}</div>` : ''}
                 ${s.pedagogy ? `<div class="pedagogy-articulate"><span class="pedagogy-label">Reflect</span>${s.pedagogy.articulate}</div>` : ''}
               </div>
-            </div>
+            </details>
           `;
             }).join('');
           })()}
@@ -554,8 +579,7 @@ function renderPlaybook(id) {
       </div>
 
       <!-- Dependencies + Pitfalls -->
-      <div class="two-col">
-        <div class="pb-card">
+      <div class="pb-card" id="pb-sec-deps">
           <div class="pb-card-title">${icon('plug')} Dependencies</div>
           <div class="dep-list">
             ${pb.dependencies.map(d => `
@@ -567,16 +591,15 @@ function renderPlaybook(id) {
           </div>
         </div>
 
-        <div class="pb-card" style="background:#FFFBF0;border-color:var(--color-amber-border)">
+        <div class="pb-card pb-pitfalls" id="pb-sec-pitfalls">
           <div class="pb-card-title">${icon('warning')} Common pitfalls</div>
           <div class="pitfall-list">
             ${pb.pitfalls.map(p => `<div class="pitfall-item">${p}</div>`).join('')}
           </div>
         </div>
-      </div>
 
       <!-- Resources -->
-      <div class="pb-card">
+      <div class="pb-card" id="pb-sec-resources">
         <div class="pb-card-title">${icon('books')} Resources</div>
         <div class="resource-grid">
           ${pb.resources.map(r => {
@@ -597,7 +620,50 @@ function renderPlaybook(id) {
 
     </div>
   `;
+  wirePlaybookLayout(content);
 }
+
+function expandAllBtn() {
+  return `<button type="button" class="pb-expand-all" aria-expanded="false">Expand all</button>`;
+}
+
+function wirePlaybookLayout(root) {
+  // Expand / collapse every item in a section
+  root.querySelectorAll('.pb-expand-all').forEach(btn => {
+    const card = btn.closest('.pb-card');
+    const items = () => [...card.querySelectorAll('details.pb-acc')];
+    const sync = () => {
+      const allOpen = items().every(d => d.open);
+      btn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+      btn.setAttribute('aria-expanded', String(allOpen));
+    };
+    btn.addEventListener('click', () => {
+      const open = !items().every(d => d.open);
+      items().forEach(d => { d.open = open; });
+      sync();
+    });
+    items().forEach(d => d.addEventListener('toggle', sync));
+  });
+  // Section links (buttons, so the #/playbook/... route is untouched)
+  root.querySelectorAll('.pb-nav-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+// Print and save-as-PDF show every item expanded
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('details.pb-acc').forEach(d => {
+    if (!d.open) { d.dataset.printOpened = '1'; d.open = true; }
+  });
+});
+window.addEventListener('afterprint', () => {
+  document.querySelectorAll('details.pb-acc[data-print-opened]').forEach(d => {
+    d.open = false; delete d.dataset.printOpened;
+  });
+});
 
 // Overview: split on blank lines; first paragraph is styled as a lead
 function overviewParas(text) {
@@ -611,9 +677,17 @@ function renderOverviewBlock(t, cls) {
   if (first === -1) return `<p class="${cls}">${t}</p>`;
   const intro = lines.slice(0, first).join(' ');
   const items = lines.slice(first).map(l => l.replace(/^- /, ''));
-  return (intro ? `<p class="${cls}">${intro}</p>` : '') +
+  const introHtml = intro ? `<p class="${cls}">${intro}</p>` : '';
+  // Items that all open with a bold label ("<strong>X</strong>: ...") read best as cards
+  const labelled = items.map(i => i.match(/^<strong>(.+?)<\/strong>\s*[:,\-–]?\s*(.*)$/s));
+  if (items.length > 1 && labelled.every(Boolean)) {
+    return introHtml + `<div class="overview-cards">${labelled.map(m => `
+      <div class="overview-card"><div class="overview-card-label">${m[1]}</div><div class="overview-card-text">${capFirst(m[2])}</div></div>`).join('')}</div>`;
+  }
+  return introHtml +
     `<ul class="overview-list">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 }
+function capFirst(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
 function renderOverview(text) {
   const paras = overviewParas(text);
   return `<div class="overview-text">${paras.map((t, i) =>
