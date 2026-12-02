@@ -640,31 +640,31 @@
       "Software provider",
       "Information Manager"
     ],
-    "overview": "The main benefit of recording clinical data with SNOMED CT comes when that data is retrieved, analysed and reused - for point of care summaries and reporting, for population-based analysis such as trend analysis, clinical audit and pharmacovigilance, and for clinical research such as identifying trial candidates.\n\nSNOMED CT supports this in ways a flat code list cannot:\n- <strong>Subsumption</strong> groups detailed concepts into broader categories at any level of detail\n- <strong>Defining relationships</strong> let queries select concepts by their meaning (finding site, morphology, causative agent)\n- <strong>Reference sets</strong> capture curated groupings that the hierarchy does not express\n- <strong>Maps</strong> bring data coded in other code systems into SNOMED CT, or take SNOMED CT data out to classifications such as ICD-10 for statistical reporting\n\nExpression Constraint Language (ECL) is the standard way to express the terminology part of a query, but SNOMED CT does not dictate a query language or data architecture: the terminology logic is embedded in, or joined to, the query over the patient records.\n\nReliable results depend on more than the terminology. A SNOMED CT code alone does not say whether a condition is confirmed, suspected, or a family history - that context may sit in the information model. Longitudinal data contains concepts that have since been inactivated, and SNOMED CT's polyhierarchy means one concept can be counted in more than one category. This playbook covers how to define analytic categories, execute them against patient data, and handle context, versioning and aggregation correctly.",
+    "overview": "The main benefit of recording clinical data with SNOMED CT comes when that data is retrieved, analysed and reused - for point-of-care summaries and reporting, for population-based analysis such as trend analysis, clinical audit and pharmacovigilance, and for clinical research such as identifying trial candidates.\n\nThe full SNOMED CT edition supports this in ways a flat code list cannot:\n- <strong>Subsumption</strong> groups detailed concepts into broader categories at any level of detail\n- <strong>Defining relationships</strong> let queries select concepts by their meaning (finding site, morphology, causative agent)\n- <strong>Reference sets</strong> capture curated groupings that the hierarchy does not express\n- <strong>Maps</strong> bring data coded in other code systems into SNOMED CT, or take SNOMED CT data out to classifications such as ICD-10 for statistical reporting\n\nExpression Constraint Language (ECL) is the standard way to express the terminology part of a query, but SNOMED CT does not dictate a query language or data architecture: the terminology logic is embedded in, or joined to, the query over the patient records.\n\nReliable results depend on handling three things correctly:\n- <strong>Context</strong> - whether a condition is confirmed, suspected or a family history, which may be recorded in the information model rather than the code\n- <strong>Versioning</strong> - longitudinal records contain concepts that have since been inactivated\n- <strong>Aggregation</strong> - the polyhierarchy places some concepts in more than one category, so counts can overlap\n\nThis playbook covers how to prepare source data, define analytic categories, execute them against patient data, handle context, versioning and aggregation, and validate and govern the resulting queries and reports.",
     "decisions": [
       {
-        "question": "What analytic task needs to be supported, and what does it require of the data?",
-        "guidance": "Point of care analytics (historical summaries, patient-level reporting), population-based analytics (trend analysis, surveillance, clinical audit, service planning) and clinical research (trial candidate identification, predictive medicine) have different requirements for precision, recall, timeliness and output format. Agree the clinical question, the population, the time period, the data sources and the required output before writing any query. A question that needs exact counts in mutually exclusive categories leads to different design choices than one that needs every potentially relevant patient for manual review."
+        "question": "What analytic task needs to be supported, and what does it require?",
+        "guidance": "Point-of-care analytics (historical summaries, patient-level reporting), population-based analytics (trend analysis, surveillance, clinical audit, service planning) and clinical research (trial candidate identification, predictive medicine) have different requirements for precision, recall, timeliness and output format. Agree the clinical question, the population, the time period, the data sources and the required output before writing any query. A question that needs exact counts in mutually exclusive categories leads to different design choices than one that needs every potentially relevant patient for manual review."
       },
       {
         "question": "Is all the source data coded with SNOMED CT?",
-        "guidance": "Records often combine native SNOMED CT data with legacy or local codes, other code systems, and free text. Data coded in another code system can be brought into SNOMED CT analytics through a map, but the direction and correlation of the map matter: the map must go <em>from</em> the source codes <em>to</em> SNOMED CT, and use cases where safety or accuracy matters need exact-match maps. Free text can be encoded using natural language processing. Decide which sources are in scope and how each will be prepared - see the <a href=\"#/playbook/mapping\">Mapping playbook</a> and the <a href=\"#/playbook/migration\">Migration playbook</a>."
+        "guidance": "Records often combine native SNOMED CT data with legacy or local codes, other code systems, and free text. Data coded in another code system can be brought into SNOMED CT analytics through a map, but the direction of the map and how closely each source code matches its target (map correlation) matter: the map must go <em>from</em> the source codes <em>to</em> SNOMED CT, and use cases where safety or accuracy matters need exact-match maps. Free text can be encoded using natural language processing, but the output needs validating, and the clinical context of each statement must be captured along with the concept. Decide which sources are in scope and how each will be prepared - see the <a href=\"#/playbook/mapping\">Mapping playbook</a> and the <a href=\"#/playbook/migration\">Migration playbook</a>."
       },
       {
         "question": "Where is the clinical context of each code recorded?",
-        "guidance": "A diagnosis of 56265001 |Heart disease| does not mean the patient has heart disease: it may be suspected, refuted, or a family history. Context can be carried by the information model (a section heading, a status or verification element), precoordinated in the concept (394886001 |Heart disease suspected|), or recorded in a separate coded element. Find out how each source system records context before designing queries, and agree rules for combining it - especially for negation, where the information model and the terminology can both say 'absent'."
+        "guidance": "A record coded with 56265001 |Heart disease| does not necessarily mean the patient has heart disease: it may be suspected, refuted, or a family history. Context can be carried by the information model (a section heading, a status or verification element), precoordinated in the concept (394886001 |Heart disease suspected|), or recorded in a separate coded element. Find out how each source system records context before designing queries, and agree rules for combining it - especially for negation, where the information model and the terminology can both say 'absent'."
       },
       {
         "question": "How will each analytic category be defined?",
-        "guidance": "Subsumption (&lt;&lt;) - a concept and all its subtypes - is usually sufficient. Use a reference set where the category is a curated grouping the hierarchy does not express (for example, rare diseases). Where neither is enough, more complex ECL can be formulated, for example refining by attributes such as finding site or causative agent, and techniques can be combined in one expression. Avoid lexical (text-matching) queries for defining categories - use them only to find candidates for review. See the <a href=\"#/playbook/value-sets\">Value set design and management playbook</a> for authoring guidance."
+        "guidance": "Subsumption (&lt;&lt;) - a concept and all its subtypes - is often sufficient, but check whether it includes subtypes the category should not, and exclude them with MINUS where needed. Decide whether each category should also include context-dependent concepts, such as 'history of' or family history situations, which sit outside the disorder hierarchy (see decision 3). Use a reference set where the category is a curated grouping the hierarchy does not express (for example, rare diseases). Where neither is enough, more complex ECL can be formulated, for example, refining by attributes such as finding site or causative agent, and techniques can be combined in one expression. Avoid lexical (text-matching) queries for defining categories - use them only to find candidates for review. See the <a href=\"#/playbook/value-sets\">Value set design and management playbook</a> for authoring guidance."
       },
       {
         "question": "How will the terminology part of the query be executed against patient data?",
-        "guidance": "Record queries (SQL, AQL, SPARQL, or an analytics tool) must be combined with terminology queries. The main options are calling a <a href=\"#/playbook/term-service\">terminology service</a> that evaluates ECL at query time, joining to a transitive closure table loaded into the data platform, or using concept sets or reference sets expanded in advance. Choose based on the data architecture (querying operational records, a data warehouse, or distributed storage), query volume, and whether results must reflect the latest release or a fixed version. See step 5 for a comparison."
+        "guidance": "Record queries (SQL, AQL, SPARQL, or an analytics tool) must be combined with terminology queries. The main options are calling a <a href=\"#/playbook/term-service\">terminology service</a> that evaluates ECL at query time, joining to a transitive closure table loaded into the data platform, or using subsets expanded in advance. Choose based on the data architecture (querying operational records, a data warehouse, or distributed storage), query volume, and whether results must reflect the latest release or a fixed version. See step 5 for a comparison."
       },
       {
         "question": "How will data recorded against older SNOMED CT releases be included?",
-        "guidance": "Longitudinal records keep the concepts that were active when the data was recorded, so their share of inactive concepts grows over time. A standard ECL query returns only active concepts and silently misses these records. Decide, per use case, how much historical content to include using historical association reference sets: high precision for decision support, a balance of precision and recall for research and audit, and maximum recall for identifying records for manual review."
+        "guidance": "Longitudinal records keep the concepts that were active when the data was recorded, so their share of inactive concepts grows over time. By default, an ECL query returns only active concepts and silently misses these records. To include them, add a history supplement to the ECL (for example {{ + HISTORY }}), which adds the inactive concepts linked to the result through historical associations. Decide, per use case, how much historical content to include using historical association reference sets: high precision for decision support, a balance of precision and recall for research and audit, and maximum recall for identifying records for manual review. Check whether the terminology service or data platform supports history supplements. In a data warehouse, inactive concepts can instead be resolved to current ones during data preparation, keeping the original concept alongside (see step 2)."
       },
       {
         "question": "Are mutually exclusive categories or classification codes required in the output?",
@@ -678,17 +678,17 @@
         "examples": [
           {
             "label": "Question decomposition",
-            "code": "# Analytic question in plain clinical language\n# \"Number of adults with diabetes mellitus and a recorded kidney\n#  disease, per year, 2020-2025, from primary care records\"\n\n# Clinical categories -> SNOMED CT definitions (step 4)\nDiabetes mellitus   << 73211009 |Diabetes mellitus (disorder)|\nKidney disease      << 90708001 |Kidney disease (disorder)|\n\n# Record context -> information model (step 3)\nCondition is about the patient, confirmed, not refuted\n\n# Record logic -> record query language (step 5)\nage >= 18 at date of record\nrecorded between 2020-01-01 and 2025-12-31\ncount distinct patients, grouped by year"
+            "code": "# Analytic question in plain clinical language\n# \"Number of adults with diabetes mellitus and a recorded kidney\n#  disease, per year, 2020-2025, from primary care records\"\n\n# Clinical categories -> SNOMED CT definitions (step 4)\n# Disorders due to diabetes (e.g. diabetic kidney disease) are not subtypes\n# of << 73211009 |Diabetes mellitus (disorder)|, so subsumption alone would miss them - add them by attribute\nDiabetes mellitus   << 73211009 |Diabetes mellitus (disorder)| OR\n                    (<< 404684003 |Clinical finding (finding)| :\n                       42752001 |Due to| = << 73211009 |Diabetes mellitus (disorder)|)\nKidney disease      << 90708001 |Kidney disease (disorder)|\n\n# Record context -> information model (step 3)\nCondition is about the patient, confirmed, not refuted\n\n# Record logic -> record query language (step 5)\nage >= 18 at date of record\nrecorded between 2020-01-01 and 2025-12-31\ncount distinct patients, grouped by year"
           }
         ]
       },
       {
         "title": "Prepare the data for SNOMED CT analytics",
-        "description": "Assess which data is natively coded with SNOMED CT and which is not. Bring data from other code systems into SNOMED CT using maps that go from the source code system to SNOMED CT; maps built for the opposite direction serve poorly in reverse unless every link is an exact match. Where accuracy matters (data integration, decision support), use exact-match maps; for epidemiology or service planning, mapping to a broader SNOMED CT concept may be acceptable but should be documented. In a data warehouse, this preparation happens in the staging layer of the extract, transform and load process. Keep the original source code alongside the mapped concept so that the transformation can be audited, and check that no meaning is lost along the way. See the <a href=\"#/playbook/mapping\">Mapping playbook</a> for map design and the <a href=\"#/playbook/migration\">Migration playbook</a> for moving legacy data."
+        "description": "Assess which data is natively coded with SNOMED CT and check that it is valid - for example, that stored identifiers are concept IDs rather than description IDs, and that every concept exists in the edition used for analysis. Bring data from other code systems into SNOMED CT using maps that go from the source code system to SNOMED CT; maps built for the opposite direction serve poorly in reverse unless every link is an exact match. Record the proportion of source codes and records that could not be mapped, as these are excluded from SNOMED CT-based results. Where precise meaning matters (data integration, decision support), use exact-match maps; for epidemiology or service planning, mapping to a broader SNOMED CT concept may be acceptable but should be documented. Free text can be encoded using natural language processing, but the output needs validating, and the clinical context of each statement must be captured along with the concept (see decision 3). In a data warehouse, this preparation happens in the staging layer of the extract, transform and load process; where data is queried in place, maps are applied at query time. Keep the original source code alongside the mapped concept so that the transformation can be audited, and check that no meaning is lost along the way. Inactive SNOMED CT concepts can be handled in the same way: resolve them to their current replacements in a derived column, keeping the original concept (see step 6). See the <a href=\"#/playbook/mapping\">Mapping playbook</a> for map design and the <a href=\"#/playbook/migration\">Migration playbook</a> for moving legacy data."
       },
       {
         "title": "Resolve record context alongside the code",
-        "description": "Identify every way the source systems record context for the categories in scope - section headings such as 'Family history', status and verification elements (for example FHIR Condition.clinicalStatus and Condition.verificationStatus), separate coded elements such as 'diagnosis type', and context precoordinated in SNOMED CT concepts below 413350009 |Finding with explicit context|. The same meaning may be recorded differently across systems, or even across users of the same system. Write the query so that it reads both the code and its context, and harmonise the representations when integrating data from several sources. Without this step, family history, suspected and refuted entries are counted as confirmed patient conditions. The <a href=\"https://ihtsdo.github.io/sct-implementation-demonstrator/#/context\" target=\"_blank\" rel=\"noopener\">Context Representation Transformations</a> demonstrator shows how the same context can be represented in SNOMED CT and in FHIR resources.",
+        "description": "Identify every way the source systems record context for the categories in scope - section headings such as 'Family history', status and verification elements (for example FHIR Condition.clinicalStatus and Condition.verificationStatus), separate coded elements such as 'diagnosis type', and context precoordinated in SNOMED CT concepts below 243796009 |Situation with explicit context (situation)|. The same meaning may be recorded differently across systems, or even across users of the same system. Write the query so that it reads both the code and its context, and harmonise the representations when integrating data from several sources. Without this step, family history, suspected and refuted entries are counted as confirmed patient conditions. The <a href=\"https://ihtsdo.github.io/sct-implementation-demonstrator/#/context\" target=\"_blank\" rel=\"noopener\">Context Representation Transformations</a> demonstrator shows how the same context can be represented in SNOMED CT and in FHIR resources.",
         "examples": [
           {
             "label": "Two ways of recording family history",
@@ -705,13 +705,13 @@
             "points": [
               "Selects a concept and all its subtypes using &lt;&lt; (descendant or self) or &lt; (descendant)",
               "The fundamental SNOMED CT analytic technique: 'any kind of infectious disease' finds viral pneumonia, tuberculosis and every other subtype",
-              "New subtypes added in future releases are included automatically",
+              "New subtypes added in future releases are included automatically when the ECL is re-evaluated against the new release; pre-expanded subsets and transitive closure tables must be refreshed first",
               "Usually sufficient on its own - use when one concept in the hierarchy matches the meaning of the category",
               "Where it is not, more complex ECL can be formulated, for example refining by defining attributes such as finding site, associated morphology or causative agent"
             ],
             "example": {
               "label": "ECL: subsumption",
-              "code": "# Any kind of infectious disease\n<< 40733004 |Infectious disease (disorder)|\n\n# Any kind of diabetes mellitus\n<< 73211009 |Diabetes mellitus (disorder)|\n\n# More complex ECL where subsumption alone is not enough:\n# benign neoplasms of the kidney\n< 404684003 |Clinical finding (finding)| :\n  116676008 |Associated morphology| = << 3898006 |Neoplasm, benign (morphologic abnormality)| ,\n  363698007 |Finding site| = << 64033007 |Kidney structure (body structure)|"
+              "code": "# Any kind of infectious disease\n<< 40733004 |Infectious disease (disorder)|\n\n# Diabetes mellitus, including disorders due to diabetes\n<< 73211009 |Diabetes mellitus (disorder)| OR\n(<< 404684003 |Clinical finding (finding)| :\n   42752001 |Due to| = << 73211009 |Diabetes mellitus (disorder)|)\n\n# Diabetes mellitus, excluding gestational diabetes\n<< 73211009 |Diabetes mellitus (disorder)| MINUS\n  << 11687002 |Gestational diabetes mellitus (disorder)|\n\n# More complex ECL where subsumption alone is not enough:\n# benign neoplasms of the kidney\n< 404684003 |Clinical finding (finding)| :\n  { 116676008 |Associated morphology| = << 3898006 |Neoplasm, benign (morphologic abnormality)| ,\n    363698007 |Finding site| = << 64033007 |Kidney structure (body structure)| }"
             }
           },
           {
@@ -731,36 +731,36 @@
       },
       {
         "title": "Execute the terminology logic within the record query",
-        "description": "Combine each terminology definition with the record logic from step 1. Avoid pasting long lists of concept identifiers into queries - they are hard to validate and maintain, and can exceed query engine limits. Choose an execution approach that fits the data architecture: analytics directly over operational records, over a data warehouse, or over distributed storage. Whichever approach is used, pin the SNOMED CT edition and version so that results can be reproduced.",
+        "description": "Combine each terminology definition with the record logic from step 1. Avoid pasting long lists of concept identifiers into queries - they are hard to validate and maintain, and can exceed query engine limits. Choose an execution approach that fits the data architecture: analytics directly over operational records, over a data warehouse, or over distributed storage. Whichever approach is used, pin the SNOMED CT edition and version so that results can be reproduced, and use the same edition as the data so that extension concepts are recognised.",
         "options": [
           {
             "label": "LIVE ECL VIA TERMINOLOGY SERVICE",
             "points": [
               "The analytics platform passes ECL to the <a href=\"#/playbook/term-service\">terminology service</a> ($expand) at query time, or the query language supports ECL directly",
-              "Supports the full range of ECL, including attribute refinements, reference set membership and history supplements",
+              "Supports the range of ECL features that the terminology service implements - check support for history supplements in particular",
               "Always reflects the configured release; pin the version when results must be reproducible",
               "Best for interactive and ad hoc analysis; requires a reliable connection from the analytics environment"
             ],
             "example": {
               "label": "FHIR $expand with version pinned",
-              "code": "GET /fhir/ValueSet/$expand\n  ?url=http://snomed.info/sct?fhir_vs=ecl/<< 73211009\n  &system-version=http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20251101\n  &count=100\n\n# Use expansion.total to sense-check scope before running against patient data"
+              "code": "GET /fhir/ValueSet/$expand\n  ?url=http://snomed.info/sct?fhir_vs=ecl/<< 73211009\n  &system-version=http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20251101\n  &count=100\n\n# Use expansion.total to sense-check scope before running against patient data\n# In practice the ECL must be URL-encoded (<< 73211009 -> %3C%3C%2073211009)\n# count=100 returns the first page only - page through the full expansion"
             }
           },
           {
             "label": "TRANSITIVE CLOSURE TABLE",
             "points": [
-              "A table holding every subtype-supertype pair, generated from the snapshot relationships file and loaded into the data platform",
+              "A table holding every subtype-supertype pair, generated from the active |Is a| rows of the inferred relationship snapshot file and loaded into the data platform; including each concept paired with itself means &lt;&lt; needs no extra query",
               "Subsumption becomes a simple, fast join - well suited to a data warehouse and large batch queries",
-              "Covers subsumption only; attribute refinements and reference set membership need the relationship and reference set tables as well",
+              "Covers subsumption only; attribute refinements, reference set membership and history supplements need the relationship, reference set and historical association tables as well",
               "Must be regenerated on each SNOMED CT release"
             ],
             "example": {
               "label": "SQL with a transitive closure table",
-              "code": "-- Patients with any kind of respiratory system disorder\nSELECT DISTINCT pl.patient_id\nFROM problem_list pl\nJOIN snomed_transitive_closure tc\n  ON tc.subtype_id = pl.concept_id\nWHERE tc.supertype_id = 50043002  -- |Disorder of respiratory system|\n  AND pl.verification_status = 'confirmed'\n\nUNION\n\n-- include the category concept itself (<< is descendant OR self)\nSELECT DISTINCT patient_id FROM problem_list\nWHERE concept_id = 50043002 AND verification_status = 'confirmed'"
+              "code": "-- Patients with any kind of respiratory system disorder\n-- (closure table includes self-pairs, so this covers << 50043002)\nSELECT DISTINCT pl.patient_id\nFROM problem_list pl\nJOIN snomed_transitive_closure tc\n  ON tc.subtype_id = pl.concept_id\nWHERE tc.supertype_id = 50043002  -- |Disorder of respiratory system|\n  AND pl.verification_status = 'confirmed'\n  AND pl.clinical_status = 'active'  -- omit for 'ever recorded' questions"
             }
           },
           {
-            "label": "PRE-EXPANDED CONCEPT SETS",
+            "label": "PRE-EXPANDED SUBSETS",
             "points": [
               "Each ECL definition is expanded in advance and stored as a table or reference set that queries join to",
               "Fast, with no runtime terminology dependency, and supports any ECL the expansion tool supports",
@@ -768,25 +768,25 @@
               "Record the ECL, edition, version and expansion date with each set so that results can be audited"
             ],
             "example": {
-              "label": "SQL with a pre-expanded concept set",
-              "code": "-- concept_set_member is populated by expanding\n-- << 73211009 |Diabetes mellitus| against edition 20251101\nSELECT DISTINCT c.patient_id\nFROM condition c\nJOIN concept_set_member m\n  ON m.concept_id = c.concept_id\nWHERE m.set_id = 'diabetes-mellitus'\n  AND m.set_version = '20251101'\n  AND c.clinical_status = 'active'"
+              "label": "SQL with a pre-expanded subset",
+              "code": "-- concept_set_member is populated by expanding\n-- << 73211009 |Diabetes mellitus| against edition 20251101\n-- (see step 4 to include disorders due to diabetes)\nSELECT DISTINCT c.patient_id\nFROM condition c\nJOIN concept_set_member m\n  ON m.concept_id = c.concept_id\nWHERE m.set_id = 'diabetes-mellitus'\n  AND m.set_version = '3'\n  AND m.snomed_version = '20251101'\n  AND c.verification_status = 'confirmed'\n  AND c.clinical_status = 'active'  -- omit for 'ever recorded' questions"
             }
           }
         ]
       },
       {
         "title": "Include inactive concepts using historical associations",
-        "description": "Clinical records keep the concepts that were active when the data was recorded, so a query run against the current release misses records coded with concepts that have since been inactivated. Rather than running the query against an old release, run it against the most recent release - whose definitions are generally the most accurate - and supplement the results with inactive concepts linked to the result set through historical association reference sets. ECL history supplements do this directly, with three profiles that trade precision against recall. Where the terminology service or data platform does not support history supplements, join to the historical association reference sets in the same way. See the <a href=\"#/playbook/governance\">Governance playbook</a> for managing the impact of each new release. The <a href=\"https://ihtsdo.github.io/sct-implementation-demonstrator/#/reports\" target=\"_blank\" rel=\"noopener\">SNOMED CT as an Evolving Terminology</a> demonstrator shows how content changes from release to release.",
+        "description": "Clinical records keep the concepts that were active when the data was recorded, so a query run against the current release misses records coded with concepts that have since been inactivated. Rather than running the query against an old release, run it against the most recent release - whose definitions are generally the most accurate - and supplement the results with inactive concepts linked to the result set through historical association reference sets. ECL history supplements do this directly, with three profiles that trade precision against recall. A history supplement applies only to the part of the expression immediately to its left, so put brackets around a combined expression to supplement all of it. Not all terminology services support history supplements; where they are not supported, join to the historical association reference sets directly, matching each inactive concept (referencedComponentId) to an active concept in the result set (targetComponentId). Alternatively, resolve inactive concepts to their replacements during data preparation (see step 2). See the <a href=\"#/playbook/governance\">Governance playbook</a> for managing the impact of each new release. The <a href=\"https://ihtsdo.github.io/sct-implementation-demonstrator/#/reports\" target=\"_blank\" rel=\"noopener\">SNOMED CT as an Evolving Terminology</a> demonstrator shows how content changes from release to release.",
         "examples": [
           {
             "label": "ECL history supplements",
-            "code": "# HISTORY-MIN: high precision - SAME AS associations only\n# e.g. clinical decision support\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MIN }}\n\n# HISTORY-MOD: balances precision and recall\n# SAME AS, REPLACED BY, WAS A, PARTIALLY EQUIVALENT TO\n# e.g. clinical research, clinical audit\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MOD }}\n\n# HISTORY-MAX: highest recall - all historical associations\n# e.g. identifying patients for manual review\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MAX }}"
+            "code": "# HISTORY-MIN: high precision - SAME AS associations only\n# e.g. clinical decision support\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MIN }}\n\n# HISTORY-MOD: balances precision and recall\n# SAME AS, REPLACED BY, WAS A, PARTIALLY EQUIVALENT TO\n# e.g. clinical research, clinical audit\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MOD }}\n\n# HISTORY-MAX: highest recall - all historical associations\n# e.g. identifying patients for manual review\n<< 195967001 |Asthma (disorder)| {{ + HISTORY-MAX }}\n\n# HISTORY with no profile: the default - equivalent to HISTORY-MAX\n<< 195967001 |Asthma (disorder)| {{ + HISTORY }}\n\n# Combined expressions: bracket the whole expression,\n# otherwise only the last part is supplemented\n( << 73211009 |Diabetes mellitus (disorder)| OR\n  ( << 404684003 |Clinical finding (finding)| :\n      42752001 |Due to| = << 73211009 |Diabetes mellitus (disorder)| ) )\n  {{ + HISTORY-MOD }}"
           }
         ]
       },
       {
         "title": "Aggregate results and produce classification output where required",
-        "description": "When results are grouped into categories using subsumption, remember that SNOMED CT is a polyhierarchy: a patient with pulmonary tuberculosis is correctly counted under both respiratory disorders and infectious diseases. Make this explicit in reports, and do not add up overlapping categories as if they were exclusive. Where mutually exclusive categories, statistical returns or reimbursement codes are required, record the data in SNOMED CT and map it to the classification using a published map. The SNOMED CT to ICD-10 extended map is not a simple lookup: map groups, priorities, rules (which may test age, sex or other recorded conditions) and advice must be applied, and some concepts cannot be classified without further information. See the <a href=\"#/playbook/mapping\">Mapping playbook</a> for map application.",
+        "description": "When results are grouped into categories using subsumption, remember that SNOMED CT is a polyhierarchy: a patient with pulmonary tuberculosis is correctly counted under both respiratory disorders and infectious diseases. Make this explicit in reports, and do not add up overlapping categories as if they were exclusive. Where mutually exclusive categories, statistical returns or reimbursement codes are required, keep the data in SNOMED CT and map it to the classification using a published map. The SNOMED CT to ICD-10 extended map is not a simple lookup: map groups, priorities, rules (which may test age, sex or other recorded conditions) and advice must be applied, and some concepts cannot be classified without further information. See the <a href=\"#/playbook/mapping\">Mapping playbook</a> for map application.",
         "examples": [
           {
             "label": "Overlapping categories in a polyhierarchy",
@@ -800,17 +800,21 @@
       },
       {
         "title": "Validate, version and govern queries and reports",
-        "description": "Review each terminology definition and its expansion with clinical experts before use, and test the full query against known patient records. Look out for results that are logically correct but clinically unexpected - SNOMED CT hierarchies follow formal definitions, so, for example, an insect bite of the nose is a kind of head injury. Where data may contain postcoordinated expressions, prefer attribute-based definitions, which also match expressions that are not subtypes of a single precoordinated concept. Record the ECL or reference set, the SNOMED CT edition and version, the history profile and any map used for each published result, and re-run validation on each new release. See the <a href=\"#/playbook/governance\">Governance playbook</a> for review and change management."
+        "description": "<ul class=\"guidance-list\"><li>Review each terminology definition and its expansion with clinical experts before use, and test the full query against known patient records, including records that should be excluded - family history, refuted and suspected entries, and records coded with inactive concepts.</li><li>Look out for results that are logically correct but clinically unexpected - SNOMED CT hierarchies follow formal definitions, so, for example, 283326002 |Insect bite of nose| is a kind of 82271004 |Injury of head|; where such results are unwanted, exclude them explicitly (see step 4).</li><li>Where data may contain postcoordinated expressions, prefer attribute-based definitions, which also match expressions that are not subtypes of a single precoordinated concept.</li><li>Record, for each published result, the ECL or reference set, the SNOMED CT edition and version, the history profile, any map and its version, the context rules applied, and any data sources excluded.</li><li>On each new release, re-run validation and compare results with the previous release, so that changes in counts can be traced to new, inactivated, or remodelled concepts.</li></ul><p>See the <a href=\"#/playbook/governance\">Governance playbook</a> for review and change management.</p>"
       }
     ],
     "dependencies": [
       {
+        "icon": "certificate",
+        "text": "Access to a full SNOMED CT edition (the International Edition or a national edition) under an appropriate licence, including the relationship, reference set and historical association files"
+      },
+      {
         "icon": "server",
-        "text": "Terminology service with ECL support, reference set membership and a selectable edition and version - see the <a href=\"#/playbook/term-service\">Terminology service playbook</a>"
+        "text": "Terminology service with ECL support, reference set membership, history supplements and a selectable edition and version - see the <a href=\"#/playbook/term-service\">Terminology service playbook</a> - or, where queries run without one, the release files loaded into the data platform as transitive closure, relationship and reference set tables"
       },
       {
         "icon": "database",
-        "text": "Clinical data store holding SNOMED CT concept identifiers together with their record context (status, verification, section)"
+        "text": "Clinical data store holding SNOMED CT concept identifiers together with their record context (status, verification, section), and the original source codes for any mapped data"
       },
       {
         "icon": "filter",
@@ -821,14 +825,24 @@
         "text": "Maps from source code systems to SNOMED CT, and from SNOMED CT to classifications where required"
       },
       {
+        "icon": "users",
+        "text": "Clinical and terminology expertise to review definitions, expansions and results"
+      },
+      {
         "icon": "shield-check",
         "text": "Governance process for query review, versioning and release management"
       }
     ],
     "pitfalls": [
+      "Analysing against a flat subset or a different edition from the data - subsumption needs the full edition, and extension concepts are not found in the International Edition alone",
+      "Storing description identifiers instead of concept identifiers - the records never match any query",
       "Querying exact concept identifiers only - misses every subtype and produces systematically incomplete results",
+      "Assuming subsumption finds every related concept - complications modelled with 'Due to', such as diabetic kidney disease, are not subtypes of the underlying disorder",
+      "Using subsumption without reviewing the expansion - categories can include unwanted subtypes, such as gestational diabetes under diabetes mellitus",
+      "Writing attribute refinements without role grouping - attributes can match across different role groups and return unintended concepts",
       "Ignoring record context - family history, suspected and refuted entries are counted as confirmed patient conditions",
       "Querying the current release without historical associations - records coded with now-inactive concepts are silently excluded",
+      "Applying a history supplement to only part of a combined expression - without brackets, only the last part is supplemented",
       "Defining categories with text matching - lexical queries both miss relevant concepts and include irrelevant ones",
       "Summing overlapping subsumption-based categories - SNOMED CT's polyhierarchy places one concept in several categories, so totals are double counted",
       "Treating the ICD-10 map as a simple lookup - map rules, priorities and advice must be applied, or the wrong classification codes are produced",
