@@ -1800,3 +1800,6 @@ div:has(> .role-iq-link) { display: flex; flex-direction: column; align-items: f
 @media print {
   .pb-section-nav { display: none; }
 }
+.step-desc p { margin: 0; }
+.step-desc p + p { margin-top: 8px; }
+.step-desc .guidance-list { margin: 6px 0 8px; }
