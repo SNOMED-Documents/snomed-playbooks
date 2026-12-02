@@ -647,7 +647,7 @@ function renderAllPlaybooks(activeRole) {
           <span class="c-${pb.color}" style="color:var(--c-text)">${icon(pb.icon || 'file', 20)}</span>
         </div>
         <div class="pb-full-card-body">
-          <div class="pb-full-card-title">${pb.title}${isDraft ? ' <span class="draft-badge">In review</span>' : ''}</div>
+          <div class="pb-full-card-title">${pb.title}${isDraft ? ' <span class="draft-badge">Coming soon</span>' : ''}</div>
           <div class="pb-full-card-subtitle">${pb.subtitle}</div>
           <div class="pb-full-card-overview">${overviewParas(pb.overview)[0] || ''}</div>
           <div class="pb-full-card-footer">
