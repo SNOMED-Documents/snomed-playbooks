@@ -22,6 +22,17 @@
     ]
   },
   {
+    "id": "I087",
+    "text": "How should value sets be delivered to and packaged for clinical systems?",
+    "perspective": "capability",
+    "category": "Value Sets",
+    "playbook": "value-sets",
+    "audience": [
+      "Information Manager",
+      "Software provider"
+    ]
+  },
+  {
     "id": "I003",
     "text": "How do we implement a terminology service for SNOMED CT?",
     "perspective": "capability",
@@ -90,6 +101,28 @@
   {
     "id": "I009",
     "text": "How do we maintain and update mappings over time?",
+    "perspective": "capability",
+    "category": "Mapping",
+    "playbook": "mapping",
+    "audience": [
+      "Information Manager",
+      "Software provider"
+    ]
+  },
+  {
+    "id": "I085",
+    "text": "When is a map the right solution, and when should we avoid one?",
+    "perspective": "capability",
+    "category": "Mapping",
+    "playbook": "mapping",
+    "audience": [
+      "Information Manager",
+      "Software provider"
+    ]
+  },
+  {
+    "id": "I086",
+    "text": "How do I map local or legacy codes into SNOMED CT?",
     "perspective": "capability",
     "category": "Mapping",
     "playbook": "mapping",
@@ -651,6 +684,41 @@
     ]
   },
   {
+    "id": "I077",
+    "text": "How do I stop CDS rules firing on family history, suspected or resolved conditions?",
+    "perspective": "capability",
+    "category": "Clinical Decision Support",
+    "playbook": "cds",
+    "audience": [
+      "Software provider",
+      "Clinician",
+      "Information Manager"
+    ]
+  },
+  {
+    "id": "I078",
+    "text": "Should CDS rules check SNOMED CT at runtime or use pre-expanded concept sets?",
+    "perspective": "capability",
+    "category": "Clinical Decision Support",
+    "playbook": "cds",
+    "audience": [
+      "Software provider",
+      "Information Manager"
+    ]
+  },
+  {
+    "id": "I079",
+    "text": "How do I test, approve and maintain CDS rules that use SNOMED CT?",
+    "perspective": "capability",
+    "category": "Clinical Decision Support",
+    "playbook": "cds",
+    "audience": [
+      "Software provider",
+      "Clinician",
+      "Information Manager"
+    ]
+  },
+  {
     "id": "I059",
     "text": "How do I use SNOMED CT data for reporting and analytics?",
     "perspective": "capability",
@@ -707,7 +775,7 @@
   },
   {
     "id": "I064",
-    "text": "What display text strategy will be used for different locales?",
+    "text": "Which display text should a receiving system show for SNOMED CT codes in different locales?",
     "perspective": "capability",
     "category": "Interoperability",
     "playbook": "interop",
@@ -717,7 +785,7 @@
     ]
   },
   {
-    "id": "I063",
+    "id": "I075",
     "text": "How do I support multiple languages in SNOMED CT?",
     "perspective": "capability",
     "category": "Interoperability",
@@ -729,7 +797,7 @@
     ]
   },
   {
-    "id": "I064",
+    "id": "I076",
     "text": "How do I enable clinicians to search and select terms in their local language?",
     "perspective": "capability",
     "category": "Problem List",
@@ -738,6 +806,18 @@
       "Information Manager",
       "Software provider",
       "Clinician"
+    ]
+  },
+  {
+    "id": "I082",
+    "text": "How should a problem list handle concepts that are inactivated in a new release?",
+    "perspective": "capability",
+    "category": "Problem List",
+    "playbook": "problem-list",
+    "audience": [
+      "Software provider",
+      "Clinician",
+      "Information Manager"
     ]
   },
   {
@@ -799,6 +879,17 @@
     ]
   },
   {
+    "id": "I088",
+    "text": "How do I include records coded with inactive SNOMED CT concepts in queries?",
+    "perspective": "capability",
+    "category": "Analytics & Reporting",
+    "playbook": "analytics",
+    "audience": [
+      "Software provider",
+      "Information Manager"
+    ]
+  },
+  {
     "id": "I070",
     "text": "How do I migrate existing coded or free-text data to SNOMED CT?",
     "perspective": "capability",
@@ -818,6 +909,27 @@
     "audience": [
       "Information Manager",
       "Software provider"
+    ]
+  },
+  {
+    "id": "I083",
+    "text": "How should a receiving system validate incoming SNOMED CT codes, and what if validation fails?",
+    "perspective": "capability",
+    "category": "Interoperability",
+    "playbook": "interop",
+    "audience": [
+      "Software provider"
+    ]
+  },
+  {
+    "id": "I084",
+    "text": "How do I coordinate SNOMED CT release upgrades with exchange partners?",
+    "perspective": "capability",
+    "category": "Interoperability",
+    "playbook": "interop",
+    "audience": [
+      "Software provider",
+      "Information Manager"
     ]
   },
   {
@@ -854,6 +966,29 @@
       "Governance Lead",
       "Information Manager",
       "Software provider"
+    ]
+  },
+  {
+    "id": "I080",
+    "text": "How do I represent clinical context such as family history, suspected or absent findings?",
+    "perspective": "capability",
+    "category": "Clinical Documentation",
+    "playbook": "clin-docs",
+    "audience": [
+      "Software provider",
+      "Clinician",
+      "Information Manager"
+    ]
+  },
+  {
+    "id": "I081",
+    "text": "How do I use FHIR Questionnaires with SNOMED CT?",
+    "perspective": "capability",
+    "category": "Clinical Documentation",
+    "playbook": "clin-docs",
+    "audience": [
+      "Software provider",
+      "Information Manager"
     ]
   }
 ]

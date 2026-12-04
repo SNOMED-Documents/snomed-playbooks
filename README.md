@@ -10,8 +10,8 @@ navigator/
 ├── styles.css          All styles and design tokens
 ├── app.js              Application logic (routing, search, rendering)
 └── data/
-    ├── questions.json  74 implementation questions
-    └── playbooks.json  12 detailed playbooks
+    ├── questions.json  88 implementation questions
+    └── playbooks.json  13 detailed playbooks
 ```
 
 ## Running locally (Python)
