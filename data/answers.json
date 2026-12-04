@@ -719,15 +719,15 @@
     ]
   },
   "I052": {
-    "answer": "Agree the clinical scope first: what counts as a 'problem' in your setting, whether resolved history is included, and who approves changes. Bind the problem field to a value set, usually an ECL constraint on the Clinical finding hierarchy or a managed subset, delivered through an integrated terminology service where possible and loaded with the edition you use. Build search that shows preferred terms and has a clear no-match pathway, store the concept ID with the selected term and the problem's status, and review the value set on each release you adopt.",
+    "answer": "To implement a SNOMED CT-based problem list, first agree the clinical scope: what counts as a 'problem' in your setting (for example, whether resolved history is included) and who approves changes. Bind the problem field to a value set: preferably an ECL constraint on the Clinical finding hierarchy, or a managed subset (a curated, versioned list of concepts kept up to date by a named owner). Deliver it through an integrated terminology service where possible, loaded with the edition you use. Enable search that shows preferred terms and has a clear no-match pathway, store the concept ID with the selected term and the problem's status, and review the value set on each release you adopt.",
     "keyPoints": [
       "<strong>Scope:</strong> agree with clinical leads what a problem is; it determines the hierarchies and value set.",
       "<strong>Value set:</strong> define it with ECL, for example &lt;&lt; 404684003 |Clinical finding| or a narrower constraint, or start from a managed subset that is updated with each release.",
       "<strong>Search:</strong> preferred terms, relevance ordering, frequency boosting and a no-match pathway.",
       "<strong>Record:</strong> store the concept ID, selected term, status (active or resolved) and dates.",
-      "<strong>Maintain:</strong> review the value set and handle inactivated concepts on each release."
+      "<strong>Maintain:</strong> continuously evaluate with users how well the value set fits their needs and how it is used, and update to new versions of SNOMED CT in accordance with agreed cycles."
     ],
-    "pitfall": "Common mistakes include an unscoped search across all of SNOMED CT, displaying fully specified names, configuring the wrong edition so local concepts are missing, and a static value set with no refresh process, so new concepts are never offered.",
+    "pitfall": "Common mistakes include an unconstrained search across all of SNOMED CT, displaying fully specified names, configuring the wrong edition so local concepts are missing, and a static value set with no refresh process, so new concepts are never offered.",
     "playbooks": [
       "problem-list",
       "search-ux",
@@ -735,9 +735,9 @@
     ]
   },
   "I053": {
-    "answer": "Each entry needs at least a SNOMED CT concept for the condition (with the term selected), its clinical status (such as active or resolved) and relevant dates, plus who recorded it. Decide with clinicians which kinds of concept belong on the list (disorders, findings, symptoms, social circumstances), because there is no single definition of a problem. Keep context, such as suspected or family history, in separate fields rather than mixing it into the list, and structure the list for both care (active problems first) and analysis (full history queryable).",
+    "answer": "Each problem list entry needs at least a SNOMED CT concept for the condition, with the term selected. Record its clinical status (such as active or resolved), relevant dates and who recorded it. Decide with clinicians which kinds of concepts belong on the list: disorders, findings, symptoms or social circumstances. There is no single definition of a problem. Keep context, such as suspected or family history, in separate fields rather than in the list. Structure the list for both care (active problems first) and analysis (full history queryable).",
     "keyPoints": [
-      "<strong>Content:</strong> agree which hierarchies are in scope and express them as an ECL constraint or a managed subset.",
+      "<strong>Content:</strong> agree which hierarchies are in scope and express them as an ECL constraint or a managed subset (a curated, versioned list of concepts with a named owner who keeps it up to date, such as a national problem list subset).",
       "<strong>Structure:</strong> code, term, status, onset and recording dates, and author.",
       "<strong>Context:</strong> record certainty and subject in the information model; keep family history off the patient's own list.",
       "<strong>Granularity:</strong> capture the most specific concept the clinician can assert and aggregate for reporting."
@@ -749,9 +749,10 @@
     ]
   },
   "I054": {
-    "answer": "Scope the diagnosis field with an ECL constraint, search through a terminology server that matches preferred terms and synonyms in the user's language, and order results so the most relevant and most frequently used diagnoses come first. Show preferred terms, never fully specified names, and enough context to tell similar terms apart. Provide a clear no-match pathway, and test with clinicians using real scenarios before and after go-live.",
+    "answer": "To help clinicians find and record the right diagnosis quickly, constrain the diagnosis field to relevant concepts. A recommended approach is to define the constraint with ECL and search through a terminology server that matches preferred terms and synonyms in the user's language. Order results so the most relevant and most frequently used diagnoses come first. Show preferred terms, never fully specified names, and enough context to tell similar terms apart. Provide a clear no-match pathway, and test with clinicians using real scenarios before and after go-live.",
     "keyPoints": [
-      "<strong>Scope:</strong> constrain to the diagnoses the field is meant to record.",
+      "<strong>Constrain:</strong> limit it to the diagnoses the field is meant to record.",
+      "<strong>Terms, not codes:</strong> clinicians search with the clinical language they speak; never ask them to enter, or show them, SNOMED CT identifiers, which are meaningless to clinicians.",
       "<strong>Order:</strong> shortest and most relevant first, then frequency of use in your setting.",
       "<strong>Speed:</strong> start searching after two or three characters and a short pause.",
       "<strong>No match:</strong> suggest alternatives and offer a way to request content.",
@@ -927,7 +928,7 @@
     ]
   },
   "I076": {
-    "answer": "Load the language reference set for the clinicians' language and configure search to match preferred terms and acceptable synonyms in that language, displaying its preferred terms. Pass the user's language on every search request, keep data entry in one language per user so terms are not mixed, and check that accented and special characters are handled correctly for that language. Test search with native-speaking clinicians and add missing local synonyms through an extension.",
+    "answer": "To let clinicians search and select terms in their own language, load the language reference set for that language and configure search to match its preferred terms and acceptable synonyms, displaying its preferred terms. Pass the user's language on every search request, keep data entry in one language per user so terms are not mixed, and check that accented and special characters are handled correctly for that language. Test search with native-speaking clinicians and add missing local synonyms through an extension.",
     "keyPoints": [
       "<strong>Language:</strong> configure the user's language reference set and send it with each request.",
       "<strong>Matching:</strong> preferred terms and acceptable synonyms in that language.",
@@ -1163,11 +1164,11 @@
     ]
   },
   "I082": {
-    "answer": "Existing entries keep the concept that was recorded: never overwrite patient data silently. Stop offering inactivated concepts for new entries, and use historical associations to identify replacements, with clinical review where an association offers more than one target. Make sure decision support, summaries and queries still find records coded with inactive concepts, for example by including historical associations. Assign someone to review the problem list value set on each release you adopt, and give clinicians a route to request new concepts.",
+    "answer": "When a concept on the problem list is inactivated, preserve the original records: do nothing with data that has already been recorded. The recorded concept remains fully traceable and still useful through the SNOMED CT history mechanism (historical associations). Update the problem list value set so it contains only active concepts; inactivated concepts should not be used for subsequent recording. Make sure decision support, summaries and queries still find records coded with inactive concepts, for example by following historical associations. Assign someone to review the value set on each release you adopt, and give clinicians a route to request new concepts.",
     "keyPoints": [
-      "<strong>Preserve:</strong> keep the original concept in existing records.",
-      "<strong>New entries:</strong> offer only active concepts.",
-      "<strong>Replace:</strong> use historical associations, and review ambiguous ones clinically.",
+      "<strong>Preserve:</strong> do nothing with data already recorded; the original concept stays in the record.",
+      "<strong>Value set:</strong> update it to contain only active concepts, so inactivated content is not used for new entries.",
+      "<strong>Trace:</strong> the history mechanism keeps inactive concepts traceable and usable; there is no need to change existing records.",
       "<strong>Query:</strong> include inactive concepts so that patients are not silently missed.",
       "<strong>Govern:</strong> a named owner reviews the value set on each release."
     ],
