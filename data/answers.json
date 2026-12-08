@@ -29,7 +29,7 @@
     ]
   },
   "I003": {
-    "answer": "Start from the use cases your applications must support (data entry, display, reporting, mapping, managing upgrades) and derive the services they need: concept search, terms in the right language, subsumption, reference set membership, ECL and history. The recommended approach is a shared, SNOMED CT-enabled terminology server with an HL7 FHIR interface, either self-hosted or provided by your national release centre (NRC) or a commercial provider. Load the licensed edition each system needs (usually your national edition), configure languages, and make every request state the edition and version.",
+    "answer": "To implement a terminology service, start from the use cases your applications must support (data entry, display, reporting, mapping, managing upgrades). Then derive the services they need: concept search, terms in the right language, subsumption, reference set membership, ECL and history. The recommended approach is a shared, SNOMED CT-enabled terminology server with an HL7 FHIR interface, either self-hosted or provided by your national release centre (NRC) or a commercial provider. Load the licensed edition each system needs (usually your national edition), configure languages, and make every request state the edition and version.",
     "keyPoints": [
       "<strong>Requirements:</strong> list the use cases per consuming application and the service types each one needs, using the Terminology Services Guide as a checklist.",
       "<strong>Deploy:</strong> choose self-hosted or hosted based on control, availability, data sovereignty and operational capacity.",
@@ -42,14 +42,14 @@
     ]
   },
   "I004": {
-    "answer": "Systems should search through a terminology server rather than their own copy of the descriptions. Each field is scoped to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
+    "answer": "Systems should search through a terminology server rather than their own copy of the descriptions. Each field is constrained to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
     "keyPoints": [
-      "<strong>Scope:</strong> always search within the field's value set and request active concepts only.",
+      "<strong>Constrain:</strong> always search within the field's value set and request active concepts only.",
       "<strong>Match:</strong> match word prefixes in any order across preferred terms and synonyms in the configured language.",
       "<strong>Order:</strong> put the shortest and most relevant matches first, then preferred terms before synonyms, then frequency of use.",
       "<strong>Retrieve:</strong> use $lookup, or the server's native API, to retrieve terms and properties for a known concept in the user's language."
     ],
-    "pitfall": "Common mistakes include building search on a static export or custom database with no release process, so new concepts never appear and inactive ones stay selectable, and searching all of SNOMED CT without a field scope.",
+    "pitfall": "Common mistakes include building search on a static export or custom database with no release process, so new concepts never appear and inactive ones stay selectable, and searching all of SNOMED CT without constraining the field.",
     "playbooks": [
       "term-service",
       "search-ux"
@@ -158,7 +158,7 @@
     ]
   },
   "I012": {
-    "answer": "The International Edition is released monthly; national editions and derivatives follow their own cycles. Agree an upgrade cadence that fits your edition, then use a repeatable process for each version you adopt: review the release notes, load it into a test environment configured like production, identify additions, changes and inactivations, use historical associations to replace inactive content in templates, value sets, maps and queries, run regression tests with consuming applications, and deploy with a rollback plan. Notify users before the upgrade goes live.",
+    "answer": "Managing releases starts with knowing the cycles you depend on: the International Edition is released monthly; national editions and derivatives follow their own cycles. Agree an upgrade cadence that fits your edition, and use a repeatable process for each version you adopt. Review the release notes and load the release into a test environment configured like production. Identify additions, changes and inactivations, and use historical associations to replace inactive content in templates, value sets, maps and queries. Run regression tests with consuming applications, and deploy with a rollback plan. Notify users before the upgrade goes live.",
     "keyPoints": [
       "<strong>Plan:</strong> agree a cadence and track the release schedules of every edition and derivative you depend on.",
       "<strong>Prepare:</strong> review release notes and load the release into a test environment.",
@@ -363,7 +363,7 @@
       "<strong>Fallback:</strong> decide how untranslated concepts are shown and make fallback terms visibly distinct.",
       "<strong>Test:</strong> test with native-speaking clinicians using realistic searches."
     ],
-    "pitfall": "A common mistake is applying another language's character folding, for example matching 'o' to 'ö' where the letters are distinct, which produces wrong matches or misses.",
+    "pitfall": "A common mistake is applying another language's character folding, for example matching 'o' to '\u00f6' where the letters are distinct, which produces wrong matches or misses.",
     "playbooks": [
       "multilingual",
       "search-ux"
@@ -480,7 +480,7 @@
     ]
   },
   "I035": {
-    "answer": "Release extension content as RF2 files with a version date and module ID, aligned to the releases of the editions it depends on. Decide whether to distribute it on its own or packaged as an edition with everything it depends on; most producers publish an edition because it saves every consumer from assembling the dependency chain. Document dependencies and load order, publish release notes, and make sure recipients are licensed.",
+    "answer": "Distribute extension content as versioned RF2 files with a version date and module ID, aligned to the releases of the editions it depends on. Decide whether to distribute it on its own or packaged as an edition with everything it depends on; most producers publish an edition because it saves every consumer from assembling the dependency chain. Document dependencies and load order, publish release notes, and make sure recipients are licensed.",
     "keyPoints": [
       "<strong>Package:</strong> RF2 files with a consistent effective time and module ID.",
       "<strong>Dependencies:</strong> record them in the module dependency reference set and document load order.",
@@ -578,7 +578,7 @@
     ]
   },
   "I042": {
-    "answer": "Store the SNOMED CT concept ID together with the term the user selected, and record the edition and version used. Store IDs as strings (they can be long and include extension namespaces). Display can use the stored term or the current preferred term in the viewer's language, depending on the context. Keep clinical context (status, certainty, subject, timing) in the record structure. Postcoordinated expressions can be stored in full, as an expression repository identifier, or as parts in separate fields.",
+    "answer": "To represent and store SNOMED CT data, store the concept ID together with the term the user selected, and record the edition and version used. Store IDs as strings (they can be long and include extension namespaces). Display can use the stored term or the current preferred term in the viewer's language, depending on the context. Keep clinical context (status, certainty, subject, timing) in the record structure. Postcoordinated expressions can be stored in full, as an expression repository identifier, or as parts in separate fields.",
     "keyPoints": [
       "<strong>Identifier:</strong> store the concept ID (not a description ID) as a string, not an integer.",
       "<strong>Term:</strong> store the term the clinician selected alongside the code.",
@@ -593,7 +593,7 @@
     ]
   },
   "I043": {
-    "answer": "A postcoordinated expression must be valid syntax (SNOMED CT Compositional Grammar) and must conform to the concept model (MRCM): the right attributes for the domain, permitted values, grouping and cardinality. To query expressions like precoordinated concepts, transform them into a classifiable form, classify them with the relevant edition, and keep them in an expression repository aligned with each new release. Few systems support this fully, so check that every system that will use the data can.",
+    "answer": "To be valid, a postcoordinated expression must use correct syntax (SNOMED CT Compositional Grammar) and must conform to the concept model (MRCM): the right attributes for the domain, permitted values, grouping and cardinality. To query expressions like precoordinated concepts, transform them into a classifiable form, classify them with the relevant edition, and keep them in an expression repository aligned with each new release. Few systems support this fully, so check that every system that will use the data can.",
     "keyPoints": [
       "<strong>Syntax:</strong> parse and validate against Compositional Grammar.",
       "<strong>Concept model:</strong> enforce mandatory MRCM rules as errors and optional rules as warnings.",
@@ -635,7 +635,7 @@
     ]
   },
   "I046": {
-    "answer": "Define each clinical category as an ECL expression (for example &lt;&lt; 73211009 |Diabetes mellitus|) and combine it with the record query. Execute it by calling a terminology service at query time, joining to a transitive closure table in your data platform, or using a set expanded in advance and refreshed on each release. Include records coded with inactive concepts using historical associations (ECL history supplements), check record context such as family history or refuted status, and pin the edition and version so results are reproducible.",
+    "answer": "To query SNOMED CT-coded data effectively, define each clinical category as an ECL expression (for example &lt;&lt; 73211009 |Diabetes mellitus|) and combine it with the record query. Execute it by calling a terminology service at query time, joining to a transitive closure table in your data platform, or using a set expanded in advance and refreshed on each release. Include records coded with inactive concepts using historical associations (ECL history supplements), check record context such as family history or refuted status, and pin the edition and version so results are reproducible.",
     "keyPoints": [
       "<strong>Define:</strong> use subsumption first, attribute refinements and reference sets where needed; avoid text matching.",
       "<strong>Execute:</strong> choose terminology service, transitive closure or pre-expansion to suit your data architecture.",
@@ -705,7 +705,7 @@
     ]
   },
   "I051": {
-    "answer": "Prefer giving systems access through a shared terminology service rather than copying release files to each one; this keeps content consistent and limits who holds the files. Secure the service like any clinical service: encrypted connections, authentication, access control and audit logging. Where release files must be distributed, obtain them from MLDS or your NRC, pass them only to licensed recipients, and keep track of which versions are where.",
+    "answer": "To distribute SNOMED CT content securely, prefer giving systems access through a shared terminology service rather than copying release files to each one; this keeps content consistent and limits who holds the files. Secure the service like any clinical service: encrypted connections, authentication, access control and audit logging. Where release files must be distributed, obtain them from MLDS or your NRC, pass them only to licensed recipients, and keep track of which versions are where.",
     "keyPoints": [
       "<strong>Central access:</strong> a shared service reduces copies and version drift.",
       "<strong>Security:</strong> use HTTPS, authentication, access control and audit logging.",

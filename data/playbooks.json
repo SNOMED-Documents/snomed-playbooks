@@ -1138,7 +1138,7 @@
     "decisions": [
       {
         "question": "What is the clinical purpose and context of this value set?",
-        "guidance": "Before defining any constraints, document exactly what the value set is for (for example a picklist, decision support rule, analytics cohort, or messaging constraint), what must be in or out, and the consequences of including or excluding borderline concepts. Identify where it will be used: the information model element it binds to, the binding strength (for example, FHIR’s required, extensible, preferred, or example binding strengths), and the people or systems that consume it. This specification is the basis for all subsequent design decisions and is required before governance sign-off."
+        "guidance": "Before defining any constraints, document exactly what the value set is for (for example a picklist, decision support rule, analytics cohort, or messaging constraint), what must be in or out, and the consequences of including or excluding borderline concepts. Identify where it will be used: the information model element it binds to, the binding strength (for example, FHIR\u2019s required, extensible, preferred, or example binding strengths), and the people or systems that consume it. This specification is the basis for all subsequent design decisions and is required before governance sign-off."
       },
       {
         "question": "Should the value set be defined by query (ECL), manual list, or a hybrid?",
@@ -1254,7 +1254,7 @@
       },
       {
         "title": "Establish governance and release management",
-        "description": "Review the value set against each relevant SNOMED CT release, or at an agreed cadence that suits your edition’s release schedule: the International Edition is released monthly, and national extensions follow their own release cycles. Compare the new expansion with the previous one to confirm that added and removed concepts are intended, check that concepts referenced in the ECL or listed explicitly are still active, and identify new concepts that should be added to any explicit list. Define who reviews the value set, how records coded with inactivated concepts are handled (for example, by using historical associations in queries), and how consumers are notified of changes. Keep each definition and its change history in a versioned store, such as your terminology or authoring tool, or version control alongside implementation code. Agree a route for urgent changes between scheduled reviews. Test changes against the systems that use the value set in a staging environment, and notify them before the change goes live. See the <a href=\"#/playbook/governance\">Governance playbook</a> for release management process guidance."
+        "description": "Review the value set against each relevant SNOMED CT release, or at an agreed cadence that suits your edition\u2019s release schedule: the International Edition is released monthly, and national extensions follow their own release cycles. Compare the new expansion with the previous one to confirm that added and removed concepts are intended, check that concepts referenced in the ECL or listed explicitly are still active, and identify new concepts that should be added to any explicit list. Define who reviews the value set, how records coded with inactivated concepts are handled (for example, by using historical associations in queries), and how consumers are notified of changes. Keep each definition and its change history in a versioned store, such as your terminology or authoring tool, or version control alongside implementation code. Agree a route for urgent changes between scheduled reviews. Test changes against the systems that use the value set in a staging environment, and notify them before the change goes live. See the <a href=\"#/playbook/governance\">Governance playbook</a> for release management process guidance."
       },
       {
         "title": "Document the value set",
@@ -1347,19 +1347,19 @@
       },
       {
         "question": "Should services come from a shared terminology server or be built into each application?",
-        "guidance": "A SNOMED CT-enabled terminology server that is shared among your local clinical systems is recommended: every application gets the same content, the same terms and search behaviour, and a single upgrade path. National servers are for development and evaluation, not production clinical use, because they are a single point of failure. Instead, syndicate national content into a local or regional server sized and made resilient for its load."
+        "guidance": "A SNOMED CT-enabled terminology server that is shared among your local clinical systems is recommended: every application gets the same content, the same terms and search behaviour, and a single upgrade path. National servers are generally provided for development, evaluation and content syndication, not as a dependency for every live clinical application in the country. Instead, syndicate national content into a local or regional server sized and made resilient for its load."
       },
       {
         "question": "Which editions, versions, and language reference sets are required?",
-        "guidance": "Most implementations need their national edition, which combines the International Edition with national content such as local concepts, reference sets, and language reference sets. Agree which edition and version each consuming system uses, and make every service request identify them explicitly, because results differ between versions. Decide the language reference sets and their fallback order for each user group. See the <a href=\"#/playbook/multilingual\">Multilingual implementation playbook</a> for language configuration."
+        "guidance": "Most implementations need their national edition, which combines the International Edition with national content such as national concepts, reference sets, and language reference sets. Agree which edition and version each consuming system uses, and make every service request identify them explicitly, because results differ between versions. Decide the language reference sets and their fallback order for each user group. See the <a href=\"#/playbook/multilingual\">Multilingual implementation playbook</a> for language configuration."
       },
       {
         "question": "Which interfaces will consuming systems use?",
-        "guidance": "The HL7 FHIR terminology operations ($lookup, $expand, $validate-code, $subsumes, $translate) are the standard interface for clinical applications and support SNOMED CT through implicit value sets and ECL filters. Document which operations each consuming system calls and what it does when the service is unavailable. See the <a href=\"#/playbook/interop\">Interoperability playbook</a> for FHIR exchange patterns."
+        "guidance": "The HL7 FHIR terminology operations ($lookup, $expand, $validate-code, $subsumes, $translate) are the standard interface for clinical applications and support SNOMED CT through implicit value sets, ECL filters and implicit concept maps. Document which operations each consuming system calls and what it does when the service is unavailable. See the <a href=\"#/playbook/interop\">Interoperability playbook</a> for FHIR exchange patterns."
       },
       {
         "question": "How will you adopt new SNOMED CT versions?",
-        "guidance": "The International Edition is released monthly, and national editions and derivatives follow their own cycles. Agree an upgrade cadence, then for each upgrade identify concept additions, changes, and inactivations. Use the historical association reference sets to find replacements for inactive content used in templates, value sets, and queries. See the <a href=\"#/playbook/governance\">Governance playbook</a> for change management."
+        "guidance": "The International Edition is released monthly, and national editions and derivatives follow their own cycles. Agree an upgrade cadence, then for each upgrade identify concept additions, changes, and inactivations. Use the historical association reference sets to find replacements for inactive content used in templates, value sets, and queries. Keep inactive concepts and their terms for querying and displaying existing records. See the <a href=\"#/playbook/governance\">Governance playbook</a> for change management."
       },
       {
         "question": "What operational, performance, and licensing requirements apply?",
@@ -1373,7 +1373,7 @@
       },
       {
         "title": "Choose the deployment model",
-        "description": "Decide how the required services will be provided. A shared terminology server is the recommended approach for clinical applications; choose between three ways to run it: self-hosted by your organisation, a regional server shared with other organisations, or a service hosted by a commercial provider. Base the choice on control, availability, data sovereignty, and operational capacity. Your NRC's national server is a source to syndicate content from, not a live service for applications. Building services into an application from the release files is possible for limited needs, but plan for its upgrade and consistency burden.",
+        "description": "Decide how the required services will be provided. A shared terminology server is the recommended approach for clinical applications; choose between three ways to run it: self-hosted by your organisation, a regional server shared with other organisations, or a service hosted by a commercial provider. Base the choice on control, availability, data sovereignty, and operational capacity. Your NRC's national server is usually a source to syndicate content from, not a service for live clinical applications. Building services into an application from the release files is possible for limited needs, but plan for its upgrade and consistency burden.",
         "options": [
           {
             "label": "SHARED TERMINOLOGY SERVER",
@@ -1381,14 +1381,14 @@
               "Self-host a SNOMED CT-enabled terminology server (open source or commercial) or use a regional server or a commercial provider's hosted service. Syndicate content from your NRC's national server rather than calling it live",
               "Gives every application the same content, the same terms, and a single upgrade path",
               "Supports the full set of service types, including expression constraints, subsumption, and history data",
-              "Use public servers for development and evaluation only, not for production clinical applications"
+              "Use national servers for development and evaluation only, not for production clinical applications"
             ]
           },
           {
             "label": "SERVICES BUILT INTO THE APPLICATION",
             "points": [
               "We recommend using a separate terminology service to author and publish the required terminology artifacts (value sets and concept maps) as pre-created resources, before exporting them to load into an application's terminology storage",
-              "If not using a terminology server the application will need to support best-practice search across all active synonyms at a minimum<ul><li>Either export value set expansions from a terminology server including all designations (FHIR ValueSet/$expand with includeDesignations=true)</li><li>Or load RF2 release files directly into the application's storage</li></ul>",
+              "If not using a terminology server the application will need to support best-practice search across all active synonyms at a minimum: either export value set expansions from a terminology server including all designations (FHIR ValueSet/$expand with includeDesignations=true), or load RF2 release files directly into the application's storage",
               "If other features such as subsumption testing or ECL are required then these must be implemented within the application and RF2 snapshot import will be necessary",
               "Without a shared terminology server each application carries its own upgrade burden and must stay consistent with other systems when release files change"
             ]
@@ -1412,22 +1412,23 @@
             "points": [
               "Appropriate when no national edition exists for your territory",
               "Released monthly by SNOMED International",
-              "Add an international or local language reference set for display terms, and confirm that missing national content is acceptable"
+              "For display terms, use one of the English language reference sets included in the International Edition (US or GB English)",
+              "If national content is missing contact your NRC"
             ]
           }
         ]
       },
       {
         "title": "Configure languages and terms",
-        "description": "Configure the language reference sets and fallback order for each user group so that search uses all preferred and acceptable synonyms, and the display term is the preferred term in the user's language. You may state language preferences in every request to the terminology service unless this can be configured at the service level. Test that fully specified names are never returned as display terms. See the <a href=\"#/playbook/search-ux\">Search and data entry playbook</a> for how this affects clinician-facing search."
+        "description": "Configure the language reference sets and fallback order for each user group so that search uses all preferred and acceptable synonyms, and the display term is the preferred term in the user's language. You may need to state language preferences in every request to the terminology service unless this can be configured at the service level. Test that fully specified names are never returned as display terms. See the <a href=\"#/playbook/search-ux\">Search and data entry playbook</a> for how this affects clinician-facing search."
       },
       {
         "title": "Expose and test the service interfaces",
-        "description": "Enable the interfaces your consuming systems use, typically the HL7 FHIR terminology operations, plus any admin or SNOMED specific APIs for features FHIR does not cover. Test each required service type with realistic content: expansion of ValueSets with ECL filters, validation of valid, invalid, and inactive codes, subsumption, term lookup in each required language, and map translation where needed. Confirm that every request identifies the edition and version, and that the expected version is stated in the response.</p><p>A few illustrative examples using implicit ValueSets and ConceptMaps using the terminology server's default edition:",
+        "description": "Enable the interfaces your consuming systems use, typically the HL7 FHIR terminology operations, plus any admin or SNOMED-specific APIs for features FHIR does not cover. Test each required service type with realistic content: expansion of ValueSets with ECL filters, validation of valid, invalid, and inactive codes, subsumption, term lookup in each required language, and map translation where needed. Confirm that every request is run against the correct edition and version, which should be returned in the response. Most servers allow configuring a default edition and version; if in doubt, specify the edition and version in every request.",
         "examples": [
           {
-            "label": "$expand implicit ValueSet with ECL",
-            "code": "# Expand all descendants of Clinical finding\nGET /fhir/ValueSet/$expand?url=http://snomed.info/sct?fhir_vs=ecl/%3C%3C404684003&count=2\n\n# Response (abbreviated)\n{\n  \"resourceType\": \"ValueSet\",\n  \"expansion\": {\n    \"total\": 84321,\n    \"offset\": 0,\n    \"contains\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"73211009\",\n        \"display\": \"Diabetes mellitus\"\n      },\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"38341003\",\n        \"display\": \"Hypertensive disorder, systemic arterial\"\n      }\n    ]\n  }\n}"
+            "label": "$expand with ECL",
+            "code": "# Expand all descendants of Clinical finding\nGET /fhir/ValueSet/$expand?url=http://snomed.info/sct?fhir_vs=ecl/%3C%3C404684003&count=5\n\n# Response (abbreviated)\n{\n  \"resourceType\": \"ValueSet\",\n  \"expansion\": {\n    \"total\": 129964,\n    \"offset\": 0,\n    \"contains\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"73211009\",\n        \"display\": \"Diabetes mellitus\"\n      },\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"38341003\",\n        \"display\": \"Hypertensive disorder, systemic arterial\"\n      }\n    ]\n  }\n}"
           },
           {
             "label": "$validate-code",
@@ -1439,7 +1440,7 @@
           },
           {
             "label": "$translate using the implicit SNOMED CT to ICD-10 ConceptMap",
-            "code": "# Translate a SNOMED CT concept to ICD-10 using the official extended map\nGET /fhir/ConceptMap/$translate\n  ?url=http://snomed.info/sct/900000000000207008?fhir_cm=447562003\n  &system=http://snomed.info/sct\n  &code=73211009\n  &targetsystem=http://hl7.org/fhir/sid/icd-10\n\n# Response\n{\n  \"resourceType\": \"Parameters\",\n  \"parameter\": [\n    {\n      \"name\": \"result\",\n      \"valueBoolean\": true\n    },\n    {\n      \"name\": \"match\",\n      \"part\": [\n        { \"name\": \"equivalence\", \"valueCode\": \"equivalent\" },\n        {\n          \"name\": \"concept\",\n          \"valueCoding\": {\n            \"system\": \"http://hl7.org/fhir/sid/icd-10\",\n            \"code\": \"E11\",\n            \"display\": \"Type 2 diabetes mellitus\"\n          }\n        }\n      ]\n    }\n  ]\n}"
+            "code": "# Translate a SNOMED CT concept to ICD-10 using the official extended map\nGET /fhir/ConceptMap/$translate\n  ?url=http://snomed.info/sct/900000000000207008?fhir_cm=447562003\n  &system=http://snomed.info/sct\n  &code=73211009\n  &targetsystem=http://hl7.org/fhir/sid/icd-10\n\n# Response\n{\n  \"resourceType\": \"Parameters\",\n  \"parameter\": [\n    {\n      \"name\": \"result\",\n      \"valueBoolean\": true\n    },\n    {\n      \"name\": \"match\",\n      \"part\": [\n        { \"name\": \"equivalence\", \"valueCode\": \"relatedto\" },\n        {\n          \"name\": \"concept\",\n          \"valueCoding\": {\n            \"system\": \"http://hl7.org/fhir/sid/icd-10\",\n            \"code\": \"E14.9\",\n            \"display\": \"Unspecified diabetes mellitus Without complications\"\n          }\n        }\n      ]\n    }\n  ]\n}"
           }
         ]
       },
@@ -1477,10 +1478,10 @@
     "pitfalls": [
       "Treating SNOMED CT as a flat code list: services that ignore the hierarchy, reference sets, expression constraints, and history data lose much of SNOMED CT's value",
       "Requests that do not identify the edition and version: results change silently when the server is upgraded",
-      "Loading only the International Edition when a national edition exists: local concepts, national reference sets, and national language reference sets are missing",
+      "Loading only the International Edition when a national edition exists: national concepts, national reference sets, and national language reference sets are missing",
       "No language configuration: services return fully specified names or terms in the wrong language to clinical applications",
       "Upgrading without using history data: inactive concepts remain in templates, value sets, and queries with no replacement",
-      "Using public servers in production: they are intended for development and evaluation, not clinical use",
+      "Using national servers in production: they are intended for development and evaluation, not clinical use",
       "Caching terms or expansions in applications without a refresh process: cached content diverges from the service after each upgrade"
     ],
     "resources": [
@@ -1587,7 +1588,7 @@
       },
       {
         "title": "Choose and configure the terminology server",
-        "description": "Load the edition your users need, configure the default language reference set, and check how the server handles accented characters for your language - matching 'sjogren' to 'Sjögren' is right in English but wrong for some Nordic letters. If you use a stop-word list, make sure clinically significant words such as 'no', 'not' and 'without' are never removed. Keep the server on the same release cycle as your edition. Only build search on a custom database if no terminology server can be deployed; the <a href=\"https://docs.snomed.org/snomed-ct-practical-guides/snomed-ct-sql-practical-guide/database-design/4.9-stored-procedures\" target=\"_blank\" rel=\"noopener\">SQL practical guide</a> shows one approach, and you then own matching, ranking and release updates yourself.",
+        "description": "Load the edition your users need, configure the default language reference set, and check how the server handles accented characters for your language - matching 'sjogren' to 'Sj\u00f6gren' is right in English but wrong for some Nordic letters. If you use a stop-word list, make sure clinically significant words such as 'no', 'not' and 'without' are never removed. Keep the server on the same release cycle as your edition. Only build search on a custom database if no terminology server can be deployed; the <a href=\"https://docs.snomed.org/snomed-ct-practical-guides/snomed-ct-sql-practical-guide/database-design/4.9-stored-procedures\" target=\"_blank\" rel=\"noopener\">SQL practical guide</a> shows one approach, and you then own matching, ranking and release updates yourself.",
         "options": [
           {
             "label": "SNOWSTORM",
