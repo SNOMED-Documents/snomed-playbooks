@@ -1731,7 +1731,7 @@
         "url": "https://ihtsdo.github.io/sct-implementation-demonstrator/#/ehr-lab"
       }
     ],
-    "status": "draft"
+    "status": "published"
   },
   "mapping": {
     "title": "Mapping SNOMED CT to/from other code systems",
