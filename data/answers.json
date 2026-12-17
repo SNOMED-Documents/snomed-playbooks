@@ -42,7 +42,7 @@
     ]
   },
   "I004": {
-    "answer": "Systems should search through a terminology server rather than their own copy of the descriptions. Each field is constrained to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
+    "answer": "In most cases systems should search through a terminology server rather than their own copy of the descriptions. Each field is constrained to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
     "keyPoints": [
       "<strong>Constrain:</strong> always search within the field's value set and request active concepts only.",
       "<strong>Match:</strong> match word prefixes in any order across preferred terms and synonyms in the configured language.",
@@ -71,11 +71,12 @@
     ]
   },
   "I006": {
-    "answer": "Good search makes the right concept the easiest one to choose. Follow the SNOMED CT Search and Data Entry Guide: scope each field to a clinically appropriate set of active concepts, match the way clinicians type, display preferred terms from the user's language reference set, order the shortest and most relevant matches first, and handle no match deliberately. Use a terminology server for matching and ranking, then put your effort into the user interface and testing with clinicians.",
+    "answer": "Good search makes the right concept the easiest one to choose. Drawing on the SNOMED CT Search and Data Entry Guide, scope each field to a clinically appropriate set of active concepts, match the way clinicians type, display preferred terms from the user's language reference set, order the shortest and most relevant matches first, respond as the user types with no noticeable wait, and handle no match deliberately. In most cases, use a terminology server for matching and ranking, then put your effort into the user interface and testing with clinicians.",
     "keyPoints": [
       "<strong>Scope:</strong> bind every field to an ECL constraint, such as &lt;&lt; 404684003 |Clinical finding| for a diagnosis field.",
       "<strong>Display:</strong> show preferred terms, never fully specified names, and enough context to tell apart concepts that share a term.",
       "<strong>Order:</strong> never sort broad result sets alphabetically; add frequency boosting in the application where needed.",
+      "<strong>Speed:</strong> search after two or three characters and a short pause in typing, and cancel outdated requests.",
       "<strong>No match:</strong> say clearly that nothing was found and offer alternatives or a route to request new content, never silent free text.",
       "<strong>Test:</strong> test with clinicians from the target specialties using realistic scenarios, before and after go-live."
     ],

@@ -1552,7 +1552,7 @@
       "Software provider",
       "Clinician"
     ],
-    "overview": "Search is where clinicians meet SNOMED CT: almost every coded entry starts with someone typing a few characters and picking from a list. Good search makes the right concept the easiest one to choose; poor search pushes users towards the wrong concept or towards free text.\n\nThe SNOMED CT Search and Data Entry Guide sets out the core principles:\n- <strong>Scope</strong> each field to a clinically appropriate set of active concepts\n- <strong>Match</strong> the way clinicians type - word prefixes in any order, with language-appropriate handling of accented characters\n- <strong>Display</strong> preferred terms from the user's language reference set, never fully specified names\n- <strong>Order</strong> the shortest and most relevant matches first, never alphabetically\n- <strong>Handle no match</strong> deliberately, rather than falling back to free text\n\nTerminology servers - such as SNOMED International's open source Snowstorm and Snowstorm Lite, and servers and services from other providers - support these principles through the standard FHIR $expand operation. Most of the work is therefore choosing and configuring the server, and designing the user interface around it - not building search from scratch.",
+    "overview": "Search is where clinicians meet SNOMED CT: almost every coded entry starts with someone typing a few characters and picking from a list. Good search makes the right concept the easiest one to choose; poor search pushes users towards the wrong concept or towards free text.\n\nCore principles, drawing on the SNOMED CT Search and Data Entry Guide:\n- <strong>Scope</strong>: Scope each field to a clinically appropriate set of active concepts\n- <strong>Match</strong>: Match the way clinicians type: word prefixes in any order, with language-appropriate handling of accented characters\n- <strong>Display</strong>: Display preferred terms from the user's language reference set, never fully specified names\n- <strong>Order</strong>: Order the shortest and most relevant matches first, never alphabetically\n- <strong>Respond fast</strong>: Respond as the user types, with no noticeable wait, so the right concept appears within a few keystrokes\n- <strong>Handle no match</strong>: When nothing matches, offer a deliberate next step rather than falling back to free text\n\nTerminology servers support these principles through the standard FHIR $expand operation, so most of the work is choosing and configuring the server and designing the user interface around it, not building search from scratch. Options include SNOMED International's open source Snowstorm and Snowstorm Lite, as well as servers and services from other providers.",
     "decisions": [
       {
         "question": "What concept scope does each data entry field need?",
@@ -1560,7 +1560,7 @@
       },
       {
         "question": "Which terminology server will provide search?",
-        "guidance": "Use a terminology server rather than building search yourself: matching, ranking, language handling and release updates are already solved there. Snowstorm suits organisations that need several editions or versions, full ECL and a browser. Snowstorm Lite suits a single edition where fast search, a small footprint or offline use matters. Other providers offer commercial servers and hosted services - see SNOMED International's <a href=\"https://www.implementation.snomed.org/terminology-services\" target=\"_blank\" rel=\"noopener\">list of terminology servers and services</a>. Choose a server with a FHIR API, ECL support and text search through FHIR $expand, so the application can stay largely server-independent. A custom database search is only a last resort. See the <a href=\"#/playbook/term-service\">Terminology service playbook</a> for deployment options."
+        "guidance": "In most cases it is better to use a terminology server than to build search yourself, because matching, ranking, language handling and release updates are already solved there. Snowstorm suits organisations that need several editions or versions, full ECL and a browser. Snowstorm Lite suits a single edition where fast search, a small footprint or offline use matters. Other providers offer commercial servers and hosted services - see SNOMED International's <a href=\"https://www.implementation.snomed.org/terminology-services\" target=\"_blank\" rel=\"noopener\">list of terminology servers and services</a>. Choose a server with a FHIR API, ECL support and text search through FHIR $expand, so the application can stay largely server-independent. If you do build your own search on a custom database, plan for the work of maintaining those features yourself. See the <a href=\"#/playbook/term-service\">Terminology service playbook</a> for deployment options."
       },
       {
         "question": "Which language and dialect will users search in?",
@@ -1588,7 +1588,7 @@
       },
       {
         "title": "Choose and configure the terminology server",
-        "description": "Load the edition your users need, configure the default language reference set, and check how the server handles accented characters for your language - matching 'sjogren' to 'Sj\u00f6gren' is right in English but wrong for some Nordic letters. If you use a stop-word list, make sure clinically significant words such as 'no', 'not' and 'without' are never removed. Keep the server on the same release cycle as your edition. Only build search on a custom database if no terminology server can be deployed; the <a href=\"https://docs.snomed.org/snomed-ct-practical-guides/snomed-ct-sql-practical-guide/database-design/4.9-stored-procedures\" target=\"_blank\" rel=\"noopener\">SQL practical guide</a> shows one approach, and you then own matching, ranking and release updates yourself.",
+        "description": "Load the edition your users need, configure the default language reference set, and check how the server handles accented characters for your language - matching 'sjogren' to 'Sj\u00f6gren' is right in English but wrong for some Nordic letters. If you use a stop-word list, make sure clinically significant words such as 'no', 'not' and 'without' are never removed. Keep the server on the same release cycle as your edition. In most cases a terminology server is more convenient than building search on a custom database. If you do build your own, the <a href=\"https://docs.snomed.org/snomed-ct-practical-guides/snomed-ct-sql-practical-guide/database-design/4.9-stored-procedures\" target=\"_blank\" rel=\"noopener\">SQL practical guide</a> shows one approach; you then own matching, ranking and release updates yourself.",
         "options": [
           {
             "label": "SNOWSTORM",
@@ -1620,18 +1620,22 @@
         ]
       },
       {
-        "title": "Implement search through the terminology server",
-        "description": "For type-ahead search, call FHIR ValueSet/$expand with the field's value set (or an ECL-based implicit value set), the text the user has typed as the filter, a small count, and the display language. This works the same way on any FHIR terminology server. Wait for two or three characters and a short pause in typing before calling, and always request active concepts only. Each concept appears once in an expansion, displayed with its preferred term, which avoids multiple hits on the same concept. The expansion does not say which synonym matched; if you need to show it (for example 'Heart attack' beside 'Myocardial infarction'), use the server's native search API where available.",
+        "title": "Connect the search field to the server",
+        "description": "Build one reusable search component and configure it per field with its value set, server, edition and language, so that every field behaves the same way. Each search is a single FHIR ValueSet/$expand call, but how and when the application makes that call decides whether search feels fast:<ul class=\"guidance-list\"><li><strong>Minimum length:</strong> start searching after two or three characters. Shorter text returns too many matches to be useful.</li><li><strong>Debounce:</strong> wait for a short pause in typing, around 300 ms, so that you send one request per pause instead of one per keystroke. Tune it with users: too long feels slow, too short overloads the server.</li><li><strong>Cancel outdated requests:</strong> when the text changes, cancel the previous request or ignore its response, so that late results never replace newer ones.</li><li><strong>Limit the results:</strong> request a short list, for example 20 concepts. Users should refine the text rather than scroll.</li><li><strong>Active concepts only:</strong> always set this in the request, not as a user option.</li></ul>For a working example of a reusable, per-field component with debouncing and cancellation, see the <a href=\"https://github.com/IHTSDO/sct-implementation-demonstrator/tree/main/src/app/bindings/autocomplete-binding\" target=\"_blank\" rel=\"noopener\">autocomplete component</a> in SNOMED International's implementation demonstrator.",
         "examples": [
           {
             "label": "FHIR $expand type-ahead search",
-            "code": "# User has typed \"heart att\" in a diagnosis field\nGET [base]/ValueSet/$expand\n  ?url=http://snomed.info/sct?fhir_vs=ecl/<< 404684003\n  &filter=heart att\n  &count=10\n  &activeOnly=true\n  &displayLanguage=en\n\n# URL-encode the parameter values in a real request.\n# Response (abbreviated): one entry per concept, preferred term as display\n\"expansion\": {\n  \"contains\": [\n    { \"system\": \"http://snomed.info/sct\",\n      \"code\": \"22298006\",\n      \"display\": \"Myocardial infarction\" }\n  ]\n}"
+            "code": "# User has typed \"heart att\" in a diagnosis field\nGET [base]/ValueSet/$expand\n  ?url=http://snomed.info/sct?fhir_vs=ecl/<< 404684003\n  &filter=heart att\n  &count=20\n  &activeOnly=true\n  &displayLanguage=en\n\n# URL-encode the parameter values in a real request.\n# Response (abbreviated): one entry per concept, preferred term as display\n\"expansion\": {\n  \"contains\": [\n    { \"system\": \"http://snomed.info/sct\",\n      \"code\": \"22298006\",\n      \"display\": \"Myocardial infarction\" }\n  ]\n}"
+          },
+          {
+            "label": "Type-ahead with debounce and cancellation (JavaScript)",
+            "code": "const MIN_CHARS = 3, DEBOUNCE_MS = 300, MAX_RESULTS = 20;\nlet timer, controller;\n\ninput.addEventListener('input', () => {\n  clearTimeout(timer);\n  controller?.abort();          // cancel the search for the previous text\n  clearSelection();             // edited text no longer matches the stored code\n\n  const term = input.value.trim();\n  if (term.length < MIN_CHARS) return render('idle');\n  render('loading');\n  timer = setTimeout(() => search(term), DEBOUNCE_MS);\n});\n\nasync function search(term) {\n  controller = new AbortController();\n  const params = new URLSearchParams({\n    url: FIELD_VALUE_SET,       // configured per field\n    filter: term,\n    count: MAX_RESULTS,\n    activeOnly: true,\n    displayLanguage: 'en'\n  });\n  try {\n    const res = await fetch(`${FHIR_BASE}/ValueSet/$expand?${params}`,\n                            { signal: controller.signal });\n    if (!res.ok) throw new Error(`HTTP ${res.status}`);\n    const concepts = (await res.json()).expansion?.contains ?? [];\n    render(concepts.length ? 'results' : 'no-match', concepts);\n  } catch (err) {\n    if (err.name !== 'AbortError') render('error');   // not the same as no match\n  }\n}"
           }
         ]
       },
       {
-        "title": "Order and display the results",
-        "description": "Show preferred terms, never fully specified names, and check the server's ordering against the guide's principles with real clinical searches. Add frequency boosting in the application if needed, tracking selections per field, service or role and seeding the data at go-live from existing coded data. Where two different concepts share the same term, show enough context to tell them apart - for example the parent concept or semantic tag on hover. For very large result sets, consider grouping results under their parent concepts. Mnemonics and personal favourites can speed up entry of frequent concepts, but only alongside search that is easy to use; otherwise users pick the nearest shortcut even when it is the wrong concept."
+        "title": "Design the search field and results list",
+        "description": "Design every state of the field, not only the list of matches:<ul class=\"guidance-list\"><li><strong>While searching:</strong> clear the previous results and show a loading indicator, so that users never pick from an outdated list.</li><li><strong>Results:</strong> show the preferred term returned by the server and keep the server's order, unless you add frequency boosting. Where two concepts share the same term, add context such as the parent concept or semantic tag.</li><li><strong>No match or error:</strong> show different messages. If the server fails, a message saying that nothing matched could make users think the concept does not exist.</li><li><strong>Keyboard:</strong> let users move through the list, select and dismiss it without the mouse, and make the list accessible to screen readers.</li><li><strong>Selection:</strong> store the code and the displayed term together, make it clear that a coded concept has been selected, and provide a button to remove the selection.</li><li><strong>Editing after selection:</strong> if the user changes the text, remove the stored code. Otherwise the record can show one term and hold the code of another.</li><li><strong>Validation:</strong> accept only a concept selected from the list. Typed text without a selection is not a valid entry.</li></ul>"
       },
       {
         "title": "Design the no-match pathway",
@@ -1639,7 +1643,7 @@
       },
       {
         "title": "Test with clinicians and iterate",
-        "description": "Test with clinicians from the target specialties using realistic scenarios before go-live, and keep measuring afterwards: time to selection, how often the intended concept is in the first few results, and how often users reach the no-match pathway. Include specific checks for accented characters, negation words, abbreviations and common misspellings. Use the findings to tune scope, language configuration and ordering."
+        "description": "Test with clinicians from the target specialties using realistic scenarios before go-live, and keep measuring afterwards: time to selection, how often the intended concept is in the first few results, and how often users reach the no-match pathway. Include specific checks for accented characters, negation words, abbreviations and common misspellings, and for the field itself: keyboard-only use, slow or failed connections, and editing the text after a selection. Use the findings to tune scope, language configuration and ordering."
       }
     ],
     "dependencies": [
@@ -1667,7 +1671,8 @@
       "Allowing silent free text when nothing matches - structured data quality is lost without anyone noticing",
       "Using a generic stop-word list - words such as 'no', 'not' and 'without' change clinical meaning and must stay searchable",
       "Building search on a custom database or static export without a release process - new concepts never appear and inactive ones stay selectable",
-      "Letting favourites or mnemonics replace search - users choose the nearest shortcut even when it is the wrong concept"
+      "Letting favourites or mnemonics replace search - users choose the nearest shortcut even when it is the wrong concept",
+      "Keeping the stored code when the user edits the text after a selection - the record shows one term and holds the code of another"
     ],
     "resources": [
       {
@@ -1704,6 +1709,16 @@
         "type": "Tool",
         "title": "Terminology servers and services",
         "url": "https://www.implementation.snomed.org/terminology-services"
+      },
+      {
+        "type": "Tool",
+        "title": "Autocomplete component for SNOMED CT fields (Angular, open source)",
+        "url": "https://github.com/IHTSDO/sct-implementation-demonstrator/tree/main/src/app/bindings/autocomplete-binding"
+      },
+      {
+        "type": "Demo",
+        "title": "Terminology Bindings Sandbox",
+        "url": "https://ihtsdo.github.io/sct-implementation-demonstrator/#/sandbox"
       },
       {
         "type": "Demo",
