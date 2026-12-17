@@ -512,11 +512,11 @@
     "answer": "Keep the clinical data language-neutral: store concept IDs (with the term the user selected and its language) and resolve display terms per user. Store each user's language preference and pass it to the terminology service on every search and lookup. Configure language reference sets with a priority and fallback order per user group, show a marker when a fallback term is displayed, and support language-appropriate search, including accented characters.",
     "keyPoints": [
       "<strong>Data model:</strong> one data model for all languages; the code carries the meaning.",
-      "<strong>Per-user language:</strong> send the language or language reference set with every terminology request.",
+      "<strong>Per-user language:</strong> send an ordered list of language reference sets with every terminology request, ending with English as the fallback. If clinicians and patients need different terms, keep a list for each audience.",
       "<strong>Fallback:</strong> configure fallback order and mark fallback terms in the interface.",
       "<strong>Search:</strong> keep data entry in one language per user and test character handling."
     ],
-    "pitfall": "A missing fallback configuration means concepts without a term in the primary language show no display text at all.",
+    "pitfall": "A missing fallback configuration means concepts without a term in the primary language may show no display text.",
     "playbooks": [
       "multilingual",
       "term-service"
@@ -979,7 +979,7 @@
       "<strong>Maintain:</strong> release translations in step with the SNOMED CT releases you adopt.",
       "<strong>Test:</strong> test with clinicians in each language."
     ],
-    "pitfall": "Without a fallback language, concepts missing a translation show no term at all.",
+    "pitfall": "Without a fallback language, concepts missing a translation may show no term.",
     "playbooks": [
       "multilingual",
       "term-service"

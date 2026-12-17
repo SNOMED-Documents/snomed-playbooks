@@ -2500,19 +2500,23 @@
       "Software provider",
       "Clinician"
     ],
-    "overview": "SNOMED CT's concept meanings are language-neutral: meaning is encoded in the concept model and defining relationships, not in text strings. Language reference sets attach preferred terms and acceptable synonyms for each language or dialect to the same underlying concept. This enables clinicians to work in their own language while the coded concept remains universally interoperable. SNOMED International and national release centres (NRCs) publish language reference sets for many languages. The SNOMED International Translation Tool supports structured translation workflows for organisations creating or maintaining translations.",
+    "overview": "SNOMED CT's concept meanings are language-neutral: meaning is encoded in the concept model and defining relationships, not in text strings. Language reference sets attach preferred terms and acceptable synonyms for each language or dialect to the same underlying concept. This enables clinicians to work in their own language while the coded concept remains universally interoperable. SNOMED International and national release centres (NRCs) publish language reference sets for many languages, and in some countries also for specific audiences, such as patients. SNOMED International provides several tools for organisations that need to create or maintain translations.",
     "decisions": [
       {
         "question": "Which language reference sets are available for your target language(s)?",
         "guidance": "Check with SNOMED International and your NRC for published language reference sets before commissioning new translations. Many languages already have reference sets maintained at national level. Using an existing national language reference set avoids duplication and benefits from NRC maintenance. See the <a href=\"#/playbook/term-service\">Terminology service playbook</a> for guidance on loading and configuring reference sets in your server."
       },
       {
-        "question": "What language reference set priority should the terminology service use for display and search?",
-        "guidance": "Snowstorm supports language reference set priority ordering: concepts are displayed using the preferred term from the highest-priority language reference set that has an entry for that concept. If the first-priority reference set has no entry for a concept, the service falls through to the next configured reference set. Configure this carefully and test coverage gaps explicitly before go-live."
+        "question": "In what order should language reference sets be used for display and search?",
+        "guidance": "Terminology servers can apply an ordered list of language reference sets: for each concept, the preferred term comes from the first one in the list that has an entry. Put the most specific language reference set first and end with a complete fallback, typically US or GB English. How the list is configured or sent, and which operations apply it, varies between servers, so test with concepts that have no translation before go-live."
+      },
+      {
+        "question": "Do different audiences need different terms?",
+        "guidance": "Many implementations only need one language reference set per language and a fallback. Some editions also provide language reference sets for specific audiences. In the Netherlands Edition, for example, the preferred term for 73211009 |Diabetes mellitus| is 'diabetes mellitus' for clinicians and 'diabetes' for patients. If you show terms to patients as well as clinicians, for example in a patient portal, check what your edition offers and decide which terms each audience should see. Implementation step 2 describes how to set this up."
       },
       {
         "question": "How will gaps in translation coverage be identified and addressed?",
-        "guidance": "No language reference set covers 100% of SNOMED CT content. For concepts used in your implementation that lack preferred terms in the target language, decide whether to supplement with local translations (via the Translation Tool and a local extension - see the <a href=\"#/playbook/extensions\">Extensions playbook</a>), display the international English preferred term with a language label, or a combination. Document the coverage gap policy and apply it consistently."
+        "guidance": "No language reference set covers 100% of SNOMED CT content. For concepts used in your implementation that lack preferred terms in the target language, decide whether to supplement with local translations (in a local extension - see the <a href=\"#/playbook/extensions\">Extensions playbook</a>), display the English preferred term with a language label, or a combination. Document the coverage gap policy and apply it consistently."
       },
       {
         "question": "Who has authority to approve locally added translations?",
@@ -2529,16 +2533,83 @@
         "description": "Check SNOMED International's MLDS and your NRC for published language reference sets for your target language(s). Review coverage level and release cadence. Download and assess the reference set against your implementation's concept scope to understand where gaps exist before configuring the terminology service."
       },
       {
-        "title": "Configure language reference set priority in the terminology service",
-        "description": "In Snowstorm, configure the language reference set priority list for each deployment locale so that $lookup and concept search operations return preferred terms in the correct language. Set a fallback reference set (typically the international English language reference set) so that concepts with no preferred term in the primary language still return a display term. See the <a href=\"#/playbook/term-service\">Terminology service playbook</a> for Snowstorm setup and configuration guidance.",
-        "examples": [
+        "title": "Define the order of language reference sets",
+        "description": "Define an ordered list of language reference sets for each user group. Put the most specific one first, and end with US or GB English so that concepts without a translation still show a term. Store each user's preference, and refresh the displayed terms when it changes. See the <a href=\"#/playbook/term-service\">Terminology service playbook</a> for server setup.",
+        "options": [
           {
-            "label": "Snowstorm branch language configuration",
-            "code": "# Set language reference set priority on a Snowstorm branch (branch metadata API)\nPUT /snowstorm/snomed-ct/branches/MAIN/metadata\nContent-Type: application/json\n\n{\n  \"defaultLanguageReferenceSets\": [\n    \"31000146106\",        // Dutch (Netherlands) language reference set\n    \"900000000000508004\"  // Great Britain English (fallback)\n  ]\n}\n\n# Snowstorm uses the priority order to select the preferred term.\n# Concepts with no Dutch entry fall through to the English fallback."
+            "label": "ONE LIST PER LANGUAGE",
+            "points": [
+              "The usual starting point: the national language reference set, followed by an English fallback",
+              "Enough where everyone who uses a language should see the same terms",
+              "Set it as a server default or send it with each request, depending on the server"
+            ]
           },
           {
-            "label": "FHIR $lookup with displayLanguage",
-            "code": "# Retrieve preferred term in a specific language using FHIR $lookup\nGET /fhir/CodeSystem/$lookup\n  ?system=http://snomed.info/sct\n  &code=73211009\n  &displayLanguage=nl\n\n# Response\n{\n  \"resourceType\": \"Parameters\",\n  \"parameter\": [\n    { \"name\": \"name\",    \"valueString\": \"SNOMED CT\" },\n    { \"name\": \"display\", \"valueString\": \"Diabetes mellitus\" },\n    {\n      \"name\": \"designation\",\n      \"part\": [\n        { \"name\": \"language\", \"valueCode\": \"nl\" },\n        { \"name\": \"use\",      \"valueCoding\": { \"code\": \"900000000000548007\", \"display\": \"Preferred\" } },\n        { \"name\": \"value\",    \"valueString\": \"diabetes mellitus\" }\n      ]\n    }\n  ]\n}\n\n# Note: if no preferred term exists for nl, Snowstorm falls back\n# to the next configured language reference set."
+            "label": "LANGUAGE CONTEXTS FOR DIFFERENT AUDIENCES",
+            "points": [
+              "A language context is a named, ordered list of language reference sets for a specific audience, for example clinical or patient-friendly",
+              "Useful where an edition has terms for several audiences and the application needs to offer a choice between them",
+              "SNOMED International publishes <a href=\"https://github.com/IHTSDO/snomedct-language-metadata\" target=\"_blank\" rel=\"noopener\">contexts for some editions</a> in an open, machine-readable format, so that applications can share the same definitions instead of hardcoding their own",
+              "If your edition is not included, you can describe your own contexts in the same format and contribute them"
+            ],
+            "example": {
+              "label": "Language contexts for the Netherlands Edition",
+              "code": "# Two of the three contexts published for the Netherlands Edition.\n# \"languageDialects\" lists language reference sets in order of preference.\n\n{\n  \"title\": \"Netherlands Edition\",\n  \"moduleUri\": \"http://snomed.info/sct/11000146104\",\n  \"contexts\": [\n    {\n      \"name\": \"Dutch\",\n      \"languageDialects\": \"nl-X-31000146106,en-X-31000146106,\n                           en-X-900000000000509007\"\n    },\n    {\n      \"name\": \"Patient friendly\",\n      \"languageDialects\": \"nl-X-15551000146102,en-X-15551000146102,\n                           nl-X-31000146106,en-X-31000146106,\n                           en-X-900000000000509007\"\n    }\n  ]\n}\n\n# Line breaks inside the values are added here for readability.\n#\n# 15551000146102     = Patient-friendly Dutch language reference set\n# 31000146106        = Netherlands Dutch language reference set\n# 900000000000509007 = US English language reference set\n#\n# Each Dutch reference set is listed with nl and en, to cover terms\n# recorded in either language.\n\n# Preferred term for 73211009 |Diabetes mellitus| in each context:\n#   Dutch             diabetes mellitus\n#   Patient friendly  diabetes\n#\n# Many concepts have no patient-friendly term. They use the Dutch term,\n# or the US English term if there is no Dutch one."
+            }
+          }
+        ]
+      },
+      {
+        "title": "Send the full list of languages in every request",
+        "description": "Applications tell the terminology server which terms to return with the Accept-Language header or the FHIR displayLanguage parameter. Send the whole ordered list, separated by commas. For each concept, the server uses the first entry that has a preferred term, and moves on to the next one when there is none:<ul class=\"guidance-list\"><li><strong>Order sets the priority:</strong> put the most specific entry first and English last. Do not rely on weights (q values) to change the order, because a server may ignore them.</li><li><strong>Always include the fallback:</strong> if you send a single language reference set, concepts without an entry in it may come back with no term.</li><li><strong>The list also affects search:</strong> a server may only match text in the languages you list. Adding English as a fallback can also let users find concepts by typing English terms.</li><li><strong>Set the header yourself:</strong> browsers add their own Accept-Language header, based on the user's browser settings.</li><li><strong>Use the format your server accepts:</strong> in the standard for language tags (BCP 47), each part has at most 8 characters, so the language reference set ID is split into groups of 8 digits. The SNOMED on FHIR guidance adds the prefix x-sctlang. Ontoserver uses this format, while Snowstorm expects the ID in one piece. A server may ignore a format it does not recognise, without an error.</li><li><strong>Test each operation:</strong> header and parameter may behave differently. In our tests with Snowstorm, $lookup applied a list sent in Accept-Language, but not the same list in displayLanguage.</li></ul>Each entry in the list can name a language in one of three ways, and they can return different terms for the same concept:",
+        "options": [
+          {
+            "label": "LANGUAGE REFERENCE SET (RECOMMENDED)",
+            "points": [
+              "BCP 47 format: sv-x-sctlang-46011000-052107",
+              "Snowstorm format: sv-X-46011000052107",
+              "States exactly which terms you want, including those for a specific audience",
+              "Works for any language reference set loaded in the server, including your own"
+            ]
+          },
+          {
+            "label": "LANGUAGE AND COUNTRY",
+            "points": [
+              "Example: sv-SE or en-GB",
+              "The server converts the code to a language reference set, using its own configuration",
+              "Easy to read, but only reliable for codes the server knows: others may be treated as the language alone"
+            ]
+          },
+          {
+            "label": "LANGUAGE ONLY",
+            "points": [
+              "Example: sv or en",
+              "Matches the language code of each description, which does not say whether the term is preferred, or for which audience",
+              "May return a term meant for another audience, or a synonym that is not the preferred term",
+              "Avoid it where an edition has more than one language reference set for the language"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "label": "Same concept, different language formats",
+            "code": "# 704425001 |Chronic fever| in the Swedish Edition has two Swedish preferred terms:\n#   kronisk feber     in the Swedish language reference set (46011000052107)\n#   långvarig feber   in the ICNP Swedish one, for nursing (83461000052100)\n\n# Display returned by Snowstorm for $lookup and $expand:\n\nAccept-Language                    Display\n---------------------------------  ---------------\nsv-X-46011000052107                kronisk feber\nsv-X-83461000052100                långvarig feber\nsv-SE                              kronisk feber\nsv                                 långvarig feber   (the nursing term)\nsv-FI  (not configured)            långvarig feber   (treated as sv)\n(no header)                        Chronic fever\n\n# The same happens in English. 271737000 |Anemia| in the International Edition,\n# using $lookup:\n\nen-X-900000000000509007  (US)      Anemia\nen-X-900000000000508004  (GB)      Anaemia\nen                                 Absolute anemia   (a synonym)"
+          },
+          {
+            "label": "Language reference set formats by server",
+            "code": "# GB English language reference set: 900000000000508004\n# Split the ID into groups of 8 digits, starting from the left:\n#   90000000 | 00005080 | 04\n\n# BCP 47 format, used by Ontoserver:\nAccept-Language: en-x-sctlang-90000000-00005080-04\n\n# Snowstorm format, with the ID in one piece:\nAccept-Language: en-X-900000000000508004\n\n# Display returned for 271737000 |Anemia|, where the GB English term is \"Anaemia\":\n\nAccept-Language                    Snowstorm   Ontoserver\n---------------------------------  ----------  ---------------------------\nen-x-sctlang-90000000-00005080-04  error       Anaemia\nen-X-900000000000508004            Anaemia     $expand: error\n                                               $lookup: Anemia (ignored)\nen-x-90000000-00005080-04          error       Anemia (ignored)\n\n# The last row shows that \"sctlang\" is required: without it, Ontoserver\n# returns the default term and no error.\n\n# Tested in December 2026 on public demonstration servers.\n# Check the behaviour of your own server and version."
+          },
+          {
+            "label": "How the fallback works",
+            "code": "# An ordered list for nursing users in Sweden (Snowstorm format):\n\nAccept-Language: sv-X-83461000052100,sv-X-46011000052107,en-X-900000000000509007\n                 1. nursing terms    2. Swedish terms    3. US English\n\n# For each concept, the server uses the first entry with a preferred term.\n\n704425001 |Chronic fever|\n  1. nursing terms    långvarig feber    <- used\n  2. Swedish terms    kronisk feber\n  3. US English       Chronic fever\n\n195967001 |Asthma|\n  1. nursing terms    (none)\n  2. Swedish terms    astma              <- used\n  3. US English       Asthma\n\n# If you send only the first entry, Snowstorm returns no display for 195967001."
+          },
+          {
+            "label": "FHIR $expand with the full list",
+            "code": "# Search for \"feber\" in the Swedish Edition, for nursing users.\n# This is the Snowstorm format: language code, -X-, language reference set ID.\n\nGET [base]/ValueSet/$expand\n  ?url=http://snomed.info/sct/45991000052106?fhir_vs=ecl/<< 386661006\n  &filter=feber\n  &count=3\n  &activeOnly=true\nAccept-Language: sv-X-83461000052100,sv-X-46011000052107,en-X-900000000000509007\n\n# URL-encode the parameter values in a real request.\n\n# Response (abbreviated)\n\"expansion\": {\n  \"contains\": [\n    { \"code\": \"386661006\",      \"display\": \"feber\" },\n    { \"code\": \"102496004\",      \"display\": \"febertopp\" },\n    { \"code\": \"10151000132103\", \"display\": \"viral feber\" }\n  ]\n}"
+          },
+          {
+            "label": "FHIR $lookup with the full list",
+            "code": "# Retrieve the term for one concept, for nursing users.\n# This is the Snowstorm format for language reference sets.\n# The version parameter selects the Swedish Edition, which holds the Swedish terms.\n\nGET [base]/CodeSystem/$lookup\n  ?system=http://snomed.info/sct\n  &version=http://snomed.info/sct/45991000052106\n  &code=704425001\nAccept-Language: sv-X-83461000052100,sv-X-46011000052107,en-X-900000000000509007\n\n# Response (abbreviated)\n{\n  \"resourceType\": \"Parameters\",\n  \"parameter\": [\n    { \"name\": \"display\", \"valueString\": \"långvarig feber\" }\n  ]\n}\n\n# Use \"display\" for the term to show. The response also lists all the other\n# terms of the concept as \"designation\" entries."
           }
         ]
       },
@@ -2549,7 +2620,7 @@
           {
             "label": "SUPPLEMENT LOCALLY WITH TRANSLATED DESCRIPTIONS",
             "points": [
-              "Create translated descriptions for gap concepts using the SNOMED International Translation Tool",
+              "Create translated descriptions for gap concepts using a translation tool (see step 5)",
               "Publish as a local extension language reference set (RF2 format) loaded on top of the national edition",
               "Descriptions are available in the terminology service and support both display and search in the target language",
               "Requires governance approval and ongoing maintenance - see the <a href=\"#/playbook/extensions\">Extensions playbook</a> for adding local descriptions"
@@ -2558,7 +2629,7 @@
           {
             "label": "DISPLAY ENGLISH FALLBACK WITH LANGUAGE LABEL",
             "points": [
-              "Configure a fallback language reference set (e.g. the international English reference set) in Snowstorm's priority list",
+              "Add a fallback, such as the US or GB English language reference set, at the end of the ordered list",
               "In the clinical UI, display a language indicator (e.g. [EN]) alongside any term retrieved from the fallback reference set",
               "Simpler to implement and requires no translation authoring, but clinicians see English terms for gap concepts",
               "Review gap coverage regularly and migrate to supplementary translations as priority concepts are identified"
@@ -2567,12 +2638,47 @@
         ]
       },
       {
-        "title": "Use the Translation Tool for new or supplementary translations",
-        "description": "For concepts requiring local translation, use the SNOMED International Translation Tool to manage the translation workflow: source term display, translation entry, review, approval, and RF2 export. The tool exports translations as RF2 description and language reference set files - load these into Snowstorm as a local extension on top of the national edition. For new translated descriptions added to a local extension, also see the <a href=\"#/playbook/extensions\">Extensions playbook</a>. The tool integrates with Snowstorm for concept validation during the translation process.",
+        "title": "Create new or supplementary translations",
+        "description": "For concepts that need a local translation, choose a tool that fits the size of the work and how you will release it. Translate the meaning of the concept, based on its fully specified name, rather than the English words one by one. Machine translation and AI suggestions can provide a first draft, but they are not a substitute for review: have at least two people check each term. Publish the result as RF2 description and language reference set files in an extension, and load it on top of the national edition. See the <a href=\"#/playbook/extensions\">Extensions playbook</a>.",
+        "options": [
+          {
+            "label": "REFERENCE SET AND TRANSLATION TOOL",
+            "points": [
+              "SNOMED International's original tool for creating and maintaining translations",
+              "Supports structured, collaborative translation work",
+              "Needs additional tooling, such as Simplex, to create a standard RF2 release"
+            ]
+          },
+          {
+            "label": "SIMPLEX",
+            "points": [
+              "Free hosted platform for SNOMED International Members and Affiliates to create, manage and release extensions",
+              "Use it to author translations, or to import translations made in other tools",
+              "Validates the extension and releases it, so it suits teams that manage the full cycle themselves"
+            ]
+          },
+          {
+            "label": "TRANSLATION STUDIO",
+            "points": [
+              "New AI-assisted translation workspace from SNOMED International, available to Simplex users",
+              "Defines what to translate with ECL, reference sets or concept lists, and tracks each term through review and approval",
+              "AI suggestions can be guided by your translation policy and a set of approved translations"
+            ]
+          },
+          {
+            "label": "TOOLS FROM OTHER PROVIDERS",
+            "points": [
+              "<a href=\"https://termmed.com\" target=\"_blank\" rel=\"noopener\">termSpace</a> (termMed): collaborative extension authoring, with a translation editor and configurable workflows",
+              "<a href=\"https://www.iqvia.com/solutions/real-world-evidence/center-for-health-data-semantics/health-data-semantics-suite/iqvia-ontology-authoring-tool\" target=\"_blank\" rel=\"noopener\">Ontology Authoring Tool</a> (IQVIA, which includes B2i Healthcare, the makers of Snow Owl): authoring and release of national extensions",
+              "See SNOMED International's <a href=\"https://www.implementation.snomed.org/translation-tools\" target=\"_blank\" rel=\"noopener\">list of translation tools</a> for more options",
+              "Ask each provider about translation editing, review workflow and RF2 release before you choose"
+            ]
+          }
+        ],
         "examples": [
           {
-            "label": "RF2 description file structure (translated descriptions)",
-            "code": "# RF2 Description file format - one row per translated description\n# File: sct2_Description_Delta_<ExtensionModule>_<date>.txt\n\nid\t\t\t\t\teffectiveTime\tactive\tmoduleId\t\t\tconceptId\tlanguageCode\ttypeId\t\t\tterm\t\t\t\tcaseSignificanceId\n8675309001000001\t20250301\t1\t<moduleId>\t\t73211009\tnl\t\t900000000000013009\tdiabetes mellitus\t900000000000448009\n\n# RF2 Language reference set file - one row per description acceptability entry\n# File: der2_cRefset_LanguageDelta_<ExtensionModule>_<date>.txt\n\nid\t\t\t\t\t\teffectiveTime\tactive\tmoduleId\trefsetId\t\t\treferencedComponentId\tacceptabilityId\n<uuid>\t\t\t\t\t20250301\t1\t<moduleId>\t31000146106\t\t8675309001000001\t\t900000000000548007\n\n# 31000146106 = Dutch (Netherlands) language reference set\n# 900000000000548007 = Preferred acceptability\n# 900000000000549004 = Acceptable acceptability"
+            "label": "RF2 rows for a translated term",
+            "code": "# A translated term needs two rows, shown here as column: value.\n# In the RF2 files, columns are separated by tabs.\n\n# 1. Description file: the translated term\nid:                  <descriptionId>       (from your own namespace)\neffectiveTime:       <releaseDate>\nactive:              1\nmoduleId:            <moduleId>\nconceptId:           73211009\nlanguageCode:        nl\ntypeId:              900000000000013009    (Synonym)\nterm:                diabetes mellitus\ncaseSignificanceId:  900000000000448009    (Entire term case insensitive)\n\n# 2. Language reference set file: how the term is used\nid:                    <uuid>\neffectiveTime:         <releaseDate>\nactive:                1\nmoduleId:              <moduleId>\nrefsetId:              <languageReferenceSetId>\nreferencedComponentId: <descriptionId>     (the row above)\nacceptabilityId:       900000000000548007  (Preferred)\n\n# Use 900000000000549004 (Acceptable) for other synonyms."
           }
         ]
       },
@@ -2588,7 +2694,7 @@
     "dependencies": [
       {
         "icon": "server",
-        "text": "Terminology service (Snowstorm) with language reference set priority configuration"
+        "text": "Terminology service that supports an ordered list of language reference sets"
       },
       {
         "icon": "language",
@@ -2606,7 +2712,8 @@
     "pitfalls": [
       "Displaying FSNs (in English) to non-English-speaking clinicians - always configure preferred terms from the appropriate language reference set",
       "Assuming translation coverage is complete - all language reference sets have gaps, particularly for recently added concepts",
-      "No fallback language reference set configured in the terminology service - concepts with no preferred term in the primary language return no display text at all",
+      "No fallback language reference set at the end of the list - concepts with no preferred term in the primary language may return no display text",
+      "Requesting only a language code, such as 'sv' or 'en' - the server chooses the language reference set, and may return terms for another audience or synonyms that are not preferred",
       "Locally added translations without governance - unapproved terms may introduce clinical meaning errors that are hard to detect",
       "Not loading translated descriptions as a proper RF2 extension - ad hoc term overrides in application code bypass the terminology service and break interoperability",
       "No release review process - new concepts added in SNOMED CT releases go without translation and appear in English (or without display text) in clinical systems"
@@ -2618,9 +2725,24 @@
         "url": "https://browser.ihtsdotools.org/"
       },
       {
+        "type": "Guide",
+        "title": "SNOMED CT translation tools overview",
+        "url": "https://www.implementation.snomed.org/translation-tools"
+      },
+      {
         "type": "Tool",
-        "title": "SNOMED International Translation Tool",
-        "url": "https://translate.ihtsdotools.org/"
+        "title": "Reference Set and Translation Tool",
+        "url": "https://refset.ihtsdotools.org/"
+      },
+      {
+        "type": "Guide",
+        "title": "Simplex - manage translations",
+        "url": "https://docs.snomed.org/snomed-ct-user-guides/simplex-user-guide/how-to..../manage-translations-in-simplex"
+      },
+      {
+        "type": "Tool",
+        "title": "Language contexts for SNOMED CT editions (machine-readable)",
+        "url": "https://github.com/IHTSDO/snomedct-language-metadata"
       },
       {
         "type": "Tool",
@@ -2641,6 +2763,11 @@
         "type": "Demo",
         "title": "FHIR Resource Internationalizer",
         "url": "https://ihtsdo.github.io/sct-implementation-demonstrator/#/fhir-internationalizer"
+      },
+      {
+        "type": "Guide",
+        "title": "SNOMED on FHIR: language tags for language reference sets",
+        "url": "https://conf.spaces.snomed.org/wiki/spaces/FHIR/pages/133155290"
       }
     ],
     "status": "published"
