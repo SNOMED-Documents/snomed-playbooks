@@ -1,6 +1,6 @@
 {
   "I001": {
-    "answer": "Start from the clinical purpose: what the value set is for (a pick list, a decision support rule, a report or an exchange binding), the data element it binds to, and what must be in or out. Check whether an existing value set or reference set already meets the need. If not, define the value set with ECL wherever members follow a pattern in the hierarchy, adding or removing individual concepts only where needed. Expand it, have clinicians review the expanded list, and give it a named owner who reviews it on each release you adopt.",
+    "answer": "To design value sets for your use case, start from the clinical purpose: what the value set is for (a pick list, a decision support rule, a report or an exchange binding), the data element it binds to, and what must be in or out. Check whether an existing value set or reference set already meets the need. If not, define the value set with ECL wherever members follow a pattern in the hierarchy, adding or removing individual concepts only where needed. Expand it, have clinicians review the expanded list, and give it a named owner who reviews it on each release you adopt.",
     "keyPoints": [
       "<strong>Purpose:</strong> agree the use, the data element and binding strength, and how borderline concepts are handled, before writing any query.",
       "<strong>Reuse:</strong> check for an existing value set or reference set before authoring a new one.",
@@ -14,7 +14,7 @@
     ]
   },
   "I002": {
-    "answer": "A subset is a set of SNOMED CT components, usually concepts, selected for a purpose. Check first whether an existing reference set or value set already meets the need. Build it by query (ECL), by manual selection, or by a combination of both, and share it as an explicit list of members in the format your users need: an RF2 simple reference set, a FHIR ValueSet expansion, or a simple list. A subset corresponds to a value set's expansion, so it must be regenerated or reviewed on each SNOMED CT release.",
+    "answer": "To create a subset of SNOMED CT concepts, check first whether an existing reference set or value set already meets the need. A subset is a set of SNOMED CT components, usually concepts, selected for a purpose. Build it by query (ECL), by manual selection, or by a combination of both, and share it as an explicit list of members in the format your users need: an RF2 simple reference set, a FHIR ValueSet expansion, or a simple list. A subset corresponds to a value set's expansion, so it must be regenerated or reviewed on each SNOMED CT release.",
     "keyPoints": [
       "<strong>Define by query:</strong> use an ECL expression wherever members follow a logical pattern.",
       "<strong>Select manually:</strong> pick individual concepts only where there is no consistent pattern, and check each is active in the target release.",
@@ -42,7 +42,7 @@
     ]
   },
   "I004": {
-    "answer": "In most cases systems should search through a terminology server rather than their own copy of the descriptions. Each field is constrained to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
+    "answer": "To search and retrieve SNOMED CT concepts, systems should in most cases use a terminology server rather than their own copy of the descriptions. Each field is constrained to a value set (normally an ECL constraint), and the text the user types is matched against preferred terms and acceptable synonyms in the user's language reference set. In FHIR this is a ValueSet $expand call with a text filter, a small result count and the display language. Results show preferred terms, never fully specified names, ordered by relevance rather than alphabetically.",
     "keyPoints": [
       "<strong>Constrain:</strong> always search within the field's value set and request active concepts only.",
       "<strong>Match:</strong> match word prefixes in any order across preferred terms and synonyms in the configured language.",
@@ -56,7 +56,7 @@
     ]
   },
   "I005": {
-    "answer": "Check every submitted code against the terminology service: does the concept exist in the edition and version in use, is it active, and is it within the field's value set? With a FHIR terminology service this is the $validate-code operation; other servers and embedded terminology components offer equivalent checks. Validate in real time at the point of selection, and apply the same check to codes that arrive through interfaces and imports.",
+    "answer": "To validate SNOMED CT codes at the point of data entry, check every submitted code against the terminology service: does the concept exist in the edition and version in use, is it active, and is it within the field's value set? With a FHIR terminology service this is the $validate-code operation; other servers and embedded terminology components offer equivalent checks. Validate in real time at the point of selection, and apply the same check to codes that arrive through interfaces and imports.",
     "keyPoints": [
       "<strong>Check:</strong> confirm the concept exists in the edition and version in use, is active, and falls within the field's value set.",
       "<strong>Prevent:</strong> restrict search and pick lists to the field's value set, so invalid codes cannot be selected in the first place.",
@@ -71,7 +71,7 @@
     ]
   },
   "I006": {
-    "answer": "Good search makes the right concept the easiest one to choose. Drawing on the SNOMED CT Search and Data Entry Guide, scope each field to a clinically appropriate set of active concepts, match the way clinicians type, display preferred terms from the user's language reference set, order the shortest and most relevant matches first, respond as the user types with no noticeable wait, and handle no match deliberately. In most cases, use a terminology server for matching and ranking, then put your effort into the user interface and testing with clinicians.",
+    "answer": "To design an effective search experience for clinicians, the goal is to make the right concept the easiest one to choose. Drawing on the SNOMED CT Search and Data Entry Guide, scope each field to a clinically appropriate set of active concepts, match the way clinicians type, display preferred terms from the user's language reference set, order the shortest and most relevant matches first, respond as the user types with no noticeable wait, and handle no match deliberately. In most cases, use a terminology server for matching and ranking, then put your effort into the user interface and testing with clinicians.",
     "keyPoints": [
       "<strong>Scope:</strong> bind every field to an ECL constraint, such as &lt;&lt; 404684003 |Clinical finding| for a diagnosis field.",
       "<strong>Display:</strong> show preferred terms, never fully specified names, and enough context to tell apart concepts that share a term.",
@@ -86,7 +86,7 @@
     ]
   },
   "I007": {
-    "answer": "Most usability problems come from a few causes: fully specified names on screen, search scopes that are too broad or too narrow, a missing language or synonym configuration, and poor result ordering. Fix the configuration first, then tune with evidence: measure time to selection, how often the intended concept is in the first few results, and how often users reach the no-match pathway. Use the findings to adjust scope, language configuration and ordering.",
+    "answer": "To improve usability and term selection for SNOMED CT, most problems come from a few causes: fully specified names on screen, search scopes that are too broad or too narrow, a missing language or synonym configuration, and poor result ordering. Fix the configuration first, then tune with evidence: measure time to selection, how often the intended concept is in the first few results, and how often users reach the no-match pathway. Use the findings to adjust scope, language configuration and ordering.",
     "keyPoints": [
       "<strong>Terms:</strong> check the language reference set configuration so preferred terms are shown and synonyms are searched.",
       "<strong>Scope:</strong> review each field's ECL constraint against what clinicians actually need to record.",
@@ -101,7 +101,7 @@
     ]
   },
   "I008": {
-    "answer": "Use the SNOMED CT to ICD-10 map distributed with the International Edition (or your national map, where one exists) rather than building your own. It is a rule-based map, not a lookup table: each concept can have several map groups, rules in each group are evaluated in priority order and can test age, sex or other recorded conditions, and advice explains each choice. The map supports semi-automated coding, so plan for clinical coder review of the output.",
+    "answer": "To map SNOMED CT concepts to ICD-10 for reporting, use the SNOMED CT to ICD-10 map distributed with the International Edition (or your national map, where one exists) rather than building your own. It is a rule-based map, not a lookup table: each concept can have several map groups, rules in each group are evaluated in priority order and can test age, sex or other recorded conditions, and advice explains each choice. The map supports semi-automated coding, so plan for clinical coder review of the output.",
     "keyPoints": [
       "<strong>Adopt:</strong> check for an existing, maintained map from SNOMED International or your NRC before considering a custom one.",
       "<strong>Apply:</strong> evaluate map groups, priorities and rules; systems that cannot evaluate rules can present the map advice to the user instead.",
@@ -116,7 +116,7 @@
     ]
   },
   "I009": {
-    "answer": "Review a map whenever the source code system, the target code system or the use case changes. For published maps, such as SNOMED CT to ICD-10, load the updated map with each release you adopt and re-test the workflows that use it. For your own maps, add rows for new source codes, handle retired source codes (using historical associations when SNOMED CT is the source), retarget retired target codes, and re-evaluate non-equivalent links in case a better target now exists.",
+    "answer": "To maintain and update mappings over time, review a map whenever the source code system, the target code system or the use case changes. For published maps, such as SNOMED CT to ICD-10, load the updated map with each release you adopt and re-test the workflows that use it. For your own maps, add rows for new source codes, handle retired source codes (using historical associations when SNOMED CT is the source), retarget retired target codes, and re-evaluate non-equivalent links in case a better target now exists.",
     "keyPoints": [
       "<strong>Trigger:</strong> plan a review for each release of either code system and for any change in the use case.",
       "<strong>Update and review:</strong> add, retire and retarget rows, reassess approximate matches, and review changes with the approach agreed for the map's clinical risk.",
@@ -130,7 +130,7 @@
     ]
   },
   "I010": {
-    "answer": "Governance defines who decides about terminology content, how changes are requested and approved, how quality is measured, and how each SNOMED CT release is handled. Start by naming people: a clinical informatics lead for strategic decisions, a terminology lead for day-to-day curation, and specialty leads who approve content in their domain. Then agree a change control process, a release management procedure and quality measures, and align them with your NRC's requirements.",
+    "answer": "To establish governance for SNOMED CT usage, start by naming people: a clinical informatics lead for strategic decisions, a terminology lead for day-to-day curation, and specialty leads who approve content in their domain. Governance defines who decides about terminology content, how changes are requested and approved, how quality is measured, and how each SNOMED CT release is handled. Then agree a change control process, a release management procedure and quality measures, and align them with your NRC's requirements.",
     "keyPoints": [
       "<strong>Roles:</strong> name individuals, not just committees, and publish who to contact for requests and decisions.",
       "<strong>Change control:</strong> define submission, triage, clinical review, approval, implementation and notification, with a target turnaround for routine requests.",
@@ -144,7 +144,7 @@
     ]
   },
   "I011": {
-    "answer": "All terminology changes (value sets, reference sets, maps, local concepts and translations) should follow one documented lifecycle: request, triage, clinical review, approval, implementation, versioned release and notification of the systems and users affected. For new concepts that may be needed beyond your organisation, submit a request to your NRC, which handles national content and forwards internationally relevant requests to SNOMED International's Content Request Service (CRS).",
+    "answer": "To approve and manage new terms, subsets and changes, all terminology changes (value sets, reference sets, maps, local concepts and translations) should follow one documented lifecycle: request, triage, clinical review, approval, implementation, versioned release and notification of the systems and users affected. For new concepts that may be needed beyond your organisation, submit a request to your NRC, which handles national content and forwards internationally relevant requests to SNOMED International's Content Request Service (CRS).",
     "keyPoints": [
       "<strong>Request:</strong> provide a single, visible route for clinicians and system teams to request changes or report missing content.",
       "<strong>Triage:</strong> check whether existing content, a value set change or a synonym meets the need before creating anything new.",
@@ -159,7 +159,7 @@
     ]
   },
   "I012": {
-    "answer": "Managing releases starts with knowing the cycles you depend on: the International Edition is released monthly; national editions and derivatives follow their own cycles. Agree an upgrade cadence that fits your edition, and use a repeatable process for each version you adopt. Review the release notes and load the release into a test environment configured like production. Identify additions, changes and inactivations, and use historical associations to replace inactive content in templates, value sets, maps and queries. Run regression tests with consuming applications, and deploy with a rollback plan. Notify users before the upgrade goes live.",
+    "answer": "To manage SNOMED CT releases and version updates, start by knowing the cycles you depend on: the International Edition is released monthly; national editions and derivatives follow their own cycles. Agree an upgrade cadence that fits your edition, and use a repeatable process for each version you adopt. Review the release notes and load the release into a test environment configured like production. Identify additions, changes and inactivations, and use historical associations to replace inactive content in templates, value sets, maps and queries. Run regression tests with consuming applications, and deploy with a rollback plan. Notify users before the upgrade goes live.",
     "keyPoints": [
       "<strong>Plan:</strong> agree a cadence and track the release schedules of every edition and derivative you depend on.",
       "<strong>Prepare:</strong> review release notes and load the release into a test environment.",
@@ -173,7 +173,7 @@
     ]
   },
   "I013": {
-    "answer": "An extension is content maintained outside the International Edition: new concepts, translations, maps, or reference sets that configure SNOMED CT for a use case. New concepts are only one of these purposes and carry the most maintenance, so check first whether a reference set, translation or map would meet the need. You need a registered namespace, a module, and tooling that supports the concept model and validation, then a process to realign the extension with every release it depends on.",
+    "answer": "To create and maintain SNOMED CT extensions, understand that an extension is content maintained outside the International Edition: new concepts, translations, maps, or reference sets that configure SNOMED CT for a use case. New concepts are only one of these purposes and carry the most maintenance, so check first whether a reference set, translation or map would meet the need. You need a registered namespace, a module, and tooling that supports the concept model and validation, then a process to realign the extension with every release it depends on.",
     "keyPoints": [
       "<strong>Purpose:</strong> name the purpose first: content, translation, mapping, or configuration.",
       "<strong>Foundation:</strong> obtain a namespace from your NRC or SNOMED International, create a module, and record its dependencies.",
@@ -201,7 +201,7 @@
     ]
   },
   "I015": {
-    "answer": "Type the start of the words you naturally use, in any order; good search matches preferred terms, synonyms and many abbreviations. If the right term does not appear, try a synonym or a broader term. If it is genuinely missing, use the no-match option to request it rather than choosing a nearby concept or typing free text in a coded field. Personal favourites and shortcuts help for frequent entries, but check the term before accepting it.",
+    "answer": "To quickly find the right term during patient care, type the start of the words you naturally use, in any order; good search matches preferred terms, synonyms and many abbreviations. If the right term does not appear, try a synonym or a broader term. If it is genuinely missing, use the no-match option to request it rather than choosing a nearby concept or typing free text in a coded field. Personal favourites and shortcuts help for frequent entries, but check the term before accepting it.",
     "keyPoints": [
       "<strong>Search:</strong> type a few letters of each word; the most relevant matches should appear first.",
       "<strong>Check:</strong> read the term before selecting, especially where two concepts look similar.",
@@ -214,7 +214,7 @@
     ]
   },
   "I016": {
-    "answer": "Consistency comes from making the right concept the easiest to choose, not from enforcement alone. Scope each field appropriately, make search work well, and give clinicians a quick route to report problems and request content. Then monitor: free-text rates, no-match rates and out-of-scope codes per field and department show where help is needed. Training helps, but fixing a poorly scoped field or slow search does more.",
+    "answer": "To ensure clinicians consistently use structured coding, consistency comes from making the right concept the easiest to choose, not from enforcement alone. Scope each field appropriately, make search work well, and give clinicians a quick route to report problems and request content. Then monitor: free-text rates, no-match rates and out-of-scope codes per field and department show where help is needed. Training helps, but fixing a poorly scoped field or slow search does more.",
     "keyPoints": [
       "<strong>Design:</strong> fix search and value set scope before making fields mandatory.",
       "<strong>Monitor:</strong> track structured coding and free-text rates by field and department.",
@@ -228,7 +228,7 @@
     ]
   },
   "I017": {
-    "answer": "The recommended pattern is a shared, SNOMED CT-enabled terminology service that all applications call through standard APIs, usually the HL7 FHIR terminology operations plus native calls for features FHIR does not cover. Every application then uses the same edition, terms and value set definitions, and one upgrade updates all of them. Applications store concept IDs (with the selected term and the edition and version), keep context in the information model, and reference value sets by URL rather than embedding code lists.",
+    "answer": "To design system architecture to support SNOMED CT, the recommended pattern is a shared, SNOMED CT-enabled terminology service that all applications call through standard APIs, usually the HL7 FHIR terminology operations plus native calls for features FHIR does not cover. Every application then uses the same edition, terms and value set definitions, and one upgrade updates all of them. Applications store concept IDs (with the selected term and the edition and version), keep context in the information model, and reference value sets by URL rather than embedding code lists.",
     "keyPoints": [
       "<strong>Service layer:</strong> one terminology service for search, lookup, validation, expansion, subsumption and map translation.",
       "<strong>Data layer:</strong> store the concept ID, the selected term and the edition and version; carry context such as status and subject in the record structure.",
@@ -241,7 +241,7 @@
     ]
   },
   "I018": {
-    "answer": "Integrate through a terminology service API rather than loading SNOMED CT into each system. For each existing system, document which services it needs (search, lookup, validation, expansion, subsumption, translation), the edition and version, the value set per field, and the language configuration. Many clinical systems let you configure a terminology endpoint and field bindings; where a system cannot call a service, export the value sets with preferred terms in a structured format and refresh them on every release.",
+    "answer": "To integrate SNOMED CT into existing systems, use a terminology service API rather than loading SNOMED CT into each system. For each existing system, document which services it needs (search, lookup, validation, expansion, subsumption, translation), the edition and version, the value set per field, and the language configuration. Many clinical systems let you configure a terminology endpoint and field bindings; where a system cannot call a service, export the value sets with preferred terms in a structured format and refresh them on every release.",
     "keyPoints": [
       "<strong>Inventory:</strong> list each system, its coded fields and the services it calls.",
       "<strong>Connect:</strong> point systems at a shared terminology service, typically through FHIR operations. Use one you deploy or license for production: SNOMED International's public server is for evaluation and testing only.",
@@ -256,7 +256,7 @@
     ]
   },
   "I019": {
-    "answer": "At minimum you need a licence, a terminology service loaded with the right edition, managed value sets bound to your data elements, a release management process, and governance with named owners. Add map translation for classification reporting, authoring tools if you create extension content, and translation tooling if you need local language terms. Several of these can come from one product or service; what matters is that each capability exists and is owned.",
+    "answer": "The core services needed to support SNOMED CT implementation are, at minimum: a licence, a terminology service loaded with the right edition, managed value sets bound to your data elements, a release management process, and governance with named owners. Add map translation for classification reporting, authoring tools if you create extension content, and translation tooling if you need local language terms. Several of these can come from one product or service; what matters is that each capability exists and is owned.",
     "keyPoints": [
       "<strong>Terminology service:</strong> search, lookup, validation, ECL expansion, subsumption and history for your edition, deployed or licensed for production use.",
       "<strong>Value set management:</strong> authoring, versioning, review and publication of value sets and reference sets, for example with Simplex.",
@@ -272,7 +272,7 @@
     ]
   },
   "I020": {
-    "answer": "Curation is continuous work: respond to change requests, review value sets, reference sets, maps and translations against each release you adopt, replace inactivated content using historical associations, and monitor quality. Plan it as a regular, resourced activity aligned to your release cadence, with automated checks to find what needs attention and named owners to decide what changes.",
+    "answer": "To curate and maintain terminology content over time, treat it as continuous work: respond to change requests, review value sets, reference sets, maps and translations against each release you adopt, replace inactivated content using historical associations, and monitor quality. Plan it as a regular, resourced activity aligned to your release cadence, with automated checks to find what needs attention and named owners to decide what changes.",
     "keyPoints": [
       "<strong>Cadence:</strong> align reviews to the release schedule of the edition you use.",
       "<strong>Automate:</strong> use ECL-based queries and expansion comparisons to detect inactive, out-of-scope or changed content.",
@@ -287,7 +287,7 @@
     ]
   },
   "I021": {
-    "answer": "Define what quality means before go-live, then check it continuously. Useful measures include structured coding rates, free-text and no-match rates, codes outside a field's value set, records using inactivated concepts, and coding at an inappropriately general level. Automate the checks with ECL-based queries through the terminology service, run them after every release, and review the results with clinical governance, fixing root causes rather than individual records.",
+    "answer": "To ensure terminology quality and consistency, define what quality means before go-live, then check it continuously. Useful measures include structured coding rates, free-text and no-match rates, codes outside a field's value set, records using inactivated concepts, and coding at an inappropriately general level. Automate the checks with ECL-based queries through the terminology service, run them after every release, and review the results with clinical governance, fixing root causes rather than individual records.",
     "keyPoints": [
       "<strong>Measure:</strong> agree indicators and baselines before go-live.",
       "<strong>Automate:</strong> run ECL-based quality checks after every release you adopt.",
@@ -300,7 +300,7 @@
     ]
   },
   "I022": {
-    "answer": "Keep value set definitions (ECL plus any explicit additions or exclusions) and maps under version control, each with a named owner and documented purpose. Review them at a cadence that fits your edition's release schedule: re-expand value sets and compare with the previous expansion, handle inactivated concepts using historical associations, update maps, and test with the systems that use them before going live. Use maintained published maps, such as SNOMED CT to ICD-10, wherever they exist.",
+    "answer": "To manage value sets and mappings in practice, keep value set definitions (ECL plus any explicit additions or exclusions) and maps under version control, each with a named owner and documented purpose. Review them at a cadence that fits your edition's release schedule: re-expand value sets and compare with the previous expansion, handle inactivated concepts using historical associations, update maps, and test with the systems that use them before going live. Use maintained published maps, such as SNOMED CT to ICD-10, wherever they exist.",
     "keyPoints": [
       "<strong>Review:</strong> compare each new expansion with the previous one to confirm additions and removals are intended.",
       "<strong>Maps:</strong> use published maps where they exist; keep custom maps in a tool with versioning and review workflow, such as Snap2SNOMED.",
@@ -314,7 +314,7 @@
     ]
   },
   "I023": {
-    "answer": "Organise governance around named roles: a clinical informatics lead (or CCIO) for strategic decisions, a terminology lead and team for day-to-day curation and release management, specialty clinical leads who approve content in their domain, and a technical owner for the terminology service and integrations. A governance group with clinical, informatics and technical members oversees policy, priorities and escalations, and aligns local practice with your NRC.",
+    "answer": "To organise SNOMED CT governance across the organization, structure it around named roles: a clinical informatics lead (or CCIO) for strategic decisions, a terminology lead and team for day-to-day curation and release management, specialty clinical leads who approve content in their domain, and a technical owner for the terminology service and integrations. A governance group with clinical, informatics and technical members oversees policy, priorities and escalations, and aligns local practice with your NRC.",
     "keyPoints": [
       "<strong>Name people:</strong> every role needs a named individual with defined authority and an escalation path.",
       "<strong>Clinical authority:</strong> specialty leads approve clinical content; the terminology team implements it.",
@@ -327,7 +327,7 @@
     ]
   },
   "I024": {
-    "answer": "Compliance covers three areas: licensing (every organisation and system using SNOMED CT is licensed and only licensed users receive content), standards (follow SNOMED International specifications and guides, your NRC's policies and any national programme requirements), and traceability (an audit trail of terminology changes, and the edition and version recorded with data and exchanges). Build compliance checks into change control and every release cycle rather than auditing occasionally.",
+    "answer": "To ensure compliance with standards and policies, three areas must be covered: licensing (every organisation and system using SNOMED CT is licensed and only licensed users receive content), standards (follow SNOMED International specifications and guides, your NRC's policies and any national programme requirements), and traceability (an audit trail of terminology changes, and the edition and version recorded with data and exchanges). Build compliance checks into change control and every release cycle rather than auditing occasionally.",
     "keyPoints": [
       "<strong>Licensing:</strong> confirm licensing for your country and for any downstream users or products.",
       "<strong>National policy:</strong> check your NRC's requirements, especially for extensions, national value sets and exchange.",
@@ -341,7 +341,7 @@
     ]
   },
   "I025": {
-    "answer": "Check first what already exists: SNOMED International and many NRCs publish and maintain language reference sets that you should adopt rather than duplicate. Load them into your terminology service with a priority and fallback order for each user group. Where your scope has gaps, add translations in a structured workflow with clinical and linguistic review, and publish them as RF2 descriptions and a language reference set in an extension, not as term overrides in application code.",
+    "answer": "To manage SNOMED CT translations and language reference sets, check first what already exists: SNOMED International and many NRCs publish and maintain language reference sets that you should adopt rather than duplicate. Load them into your terminology service with a priority and fallback order for each user group. Where your scope has gaps, add translations in a structured workflow with clinical and linguistic review, and publish them as RF2 descriptions and a language reference set in an extension, not as term overrides in application code.",
     "keyPoints": [
       "<strong>Adopt:</strong> use national or published language reference sets where they exist.",
       "<strong>Configure:</strong> set language priority and fallback order in the terminology service for display and search.",
@@ -356,7 +356,7 @@
     ]
   },
   "I026": {
-    "answer": "Configure the terminology service with the language reference set for each user group and pass the language in every search request, so matching covers preferred terms and acceptable synonyms in that language and results display its preferred terms. In data entry, use one language or dialect per user so terms are not mixed; order a second language only in genuinely multilingual settings. Check how the server handles accented characters for your language, and test search with native-speaking clinicians.",
+    "answer": "To implement multilingual search using SNOMED CT, configure the terminology service with the language reference set for each user group and pass the language in every search request, so matching covers preferred terms and acceptable synonyms in that language and results display its preferred terms. In data entry, use one language or dialect per user so terms are not mixed; order a second language only in genuinely multilingual settings. Check how the server handles accented characters for your language, and test search with native-speaking clinicians.",
     "keyPoints": [
       "<strong>Language per request:</strong> set the display language or language reference set on every search and lookup.",
       "<strong>Matching:</strong> search preferred terms and acceptable synonyms in the configured language.",
@@ -371,7 +371,7 @@
     ]
   },
   "I027": {
-    "answer": "Translation is maintained release by release. For each SNOMED CT release you adopt, identify new concepts in your scope and concepts whose meaning or fully specified name has changed, translate or review them, and update the language reference set. Release the updated translation so consuming systems receive it before, or with, the corresponding SNOMED CT content, and use agreed coverage of your implementation scope as a release readiness criterion.",
+    "answer": "To maintain and update translations over time, review them release by release. For each SNOMED CT release you adopt, identify new concepts in your scope and concepts whose meaning or fully specified name has changed, translate or review them, and update the language reference set. Release the updated translation so consuming systems receive it before, or with, the corresponding SNOMED CT content, and use agreed coverage of your implementation scope as a release readiness criterion.",
     "keyPoints": [
       "<strong>Identify:</strong> list new and changed concepts in your implementation scope on each release.",
       "<strong>Translate and review:</strong> use your translation workflow, with clinical and linguistic approval.",
@@ -385,7 +385,7 @@
     ]
   },
   "I028": {
-    "answer": "Translations carry clinical meaning, so review needs people fluent in both the clinical domain and the target language; linguistic review alone is not enough. Use agreed translation guidelines (terminology choices, style, abbreviations), check consistency so the same source wording produces the same target terms, and record approvals in the translation workflow. Test terms with clinicians in context, and review quality on each release.",
+    "answer": "To ensure translation quality and consistency, translations carry clinical meaning, so review needs people fluent in both the clinical domain and the target language; linguistic review alone is not enough. Use agreed translation guidelines (terminology choices, style, abbreviations), check consistency so the same source wording produces the same target terms, and record approvals in the translation workflow. Test terms with clinicians in context, and review quality on each release.",
     "keyPoints": [
       "<strong>Guidelines:</strong> agree a style guide and glossary before translating, following SNOMED International's translation guidance.",
       "<strong>Review:</strong> combine clinical and linguistic review for every translated term.",
@@ -399,7 +399,7 @@
     ]
   },
   "I029": {
-    "answer": "Each language reference set marks descriptions as preferred or acceptable for that language or dialect. The preferred term is what clinical interfaces display; acceptable synonyms are used for matching in search. Configure the terminology service to search both, and display only the preferred term. Where clinicians use words not in the national reference set, add them as acceptable synonyms in an extension language reference set rather than changing national content or overriding terms in the application.",
+    "answer": "To handle synonyms and preferred terms across languages, each language reference set marks descriptions as preferred or acceptable for that language or dialect. The preferred term is what clinical interfaces display; acceptable synonyms are used for matching in search. Configure the terminology service to search both, and display only the preferred term. Where clinicians use words not in the national reference set, add them as acceptable synonyms in an extension language reference set rather than changing national content or overriding terms in the application.",
     "keyPoints": [
       "<strong>Display:</strong> preferred term from the user's language reference set; never the fully specified name.",
       "<strong>Search:</strong> match preferred terms and acceptable synonyms.",
@@ -413,7 +413,7 @@
     ]
   },
   "I030": {
-    "answer": "Only when existing content genuinely cannot meet the need. First search thoroughly (descriptions, synonyms and inactive concepts) and consider whether a value set, a synonym, postcoordination or a separate information model field would do. If the concept is needed beyond your organisation, request it through your NRC, which can add it nationally or forward it to SNOMED International. Create a local concept when the need is truly local, or as an interim measure that you reconcile later.",
+    "answer": "Creating a SNOMED CT extension instead of using existing concepts is appropriate only when existing content genuinely cannot meet the need. First search thoroughly (descriptions, synonyms and inactive concepts) and consider whether a value set, a synonym, postcoordination or a separate information model field would do. If the concept is needed beyond your organisation, request it through your NRC, which can add it nationally or forward it to SNOMED International. Create a local concept when the need is truly local, or as an interim measure that you reconcile later.",
     "keyPoints": [
       "<strong>Search:</strong> check descriptions, synonyms and inactive concepts before deciding.",
       "<strong>Alternatives:</strong> consider reference sets, synonyms or postcoordination, which carry less maintenance.",
@@ -427,7 +427,7 @@
     ]
   },
   "I031": {
-    "answer": "Model new concepts the same way as international content. Place each concept in the right hierarchy, define it with the attributes and values the concept model (MRCM) allows for its domain, and name it following the Editorial Guide. Use tooling that enforces the concept model and classifies with a description logic reasoner, then check the inferred placement: an unexpected parent or child usually signals a modelling error. Peer review before release.",
+    "answer": "To design and model new concepts in a SNOMED CT extension, model them the same way as international content. Place each concept in the right hierarchy, define it with the attributes and values the concept model (MRCM) allows for its domain, and name it following the Editorial Guide. Use tooling that enforces the concept model and classifies with a description logic reasoner, then check the inferred placement: an unexpected parent or child usually signals a modelling error. Peer review before release.",
     "keyPoints": [
       "<strong>Concept model:</strong> use only the attributes and value ranges the MRCM allows for the domain.",
       "<strong>Naming:</strong> follow Editorial Guide conventions for the fully specified name and semantic tag.",
@@ -440,7 +440,7 @@
     ]
   },
   "I032": {
-    "answer": "Extension content is never deleted: it is made inactive with a reason and, where applicable, a historical association to its replacement, so existing records stay readable and queryable. When international content supersedes a local concept, inactivate the local concept and point it to the international one. Update reference sets, maps and value sets that used inactivated content, and release changes as versioned packages with release notes.",
+    "answer": "To manage the lifecycle of extension content, note that extension content is never deleted: it is made inactive with a reason and, where applicable, a historical association to its replacement, so existing records stay readable and queryable. When international content supersedes a local concept, inactivate the local concept and point it to the international one. Update reference sets, maps and value sets that used inactivated content, and release changes as versioned packages with release notes.",
     "keyPoints": [
       "<strong>Inactivate:</strong> use an inactivation reason and a historical association to the replacement.",
       "<strong>Supersede:</strong> retire local concepts that duplicate new international content, so systems do not get two active concepts for one meaning.",
@@ -453,7 +453,7 @@
     ]
   },
   "I033": {
-    "answer": "Build extension content against the current versions of its dependencies, recorded in the module dependency reference set, and review it on every release of those dependencies. Each review looks for new international content that supersedes local content, inactivated concepts used as parents, attribute values or map targets, and better new parents. Evaluate pre-release versions where available so you can publish your aligned extension soon after the release.",
+    "answer": "To align local extensions with the international SNOMED CT release, build extension content against the current versions of its dependencies, recorded in the module dependency reference set, and review it on every release of those dependencies. Each review looks for new international content that supersedes local content, inactivated concepts used as parents, attribute values or map targets, and better new parents. Evaluate pre-release versions where available so you can publish your aligned extension soon after the release.",
     "keyPoints": [
       "<strong>Dependencies:</strong> update the module dependency reference set to the new versions.",
       "<strong>Supersede:</strong> retire local content replaced by international content, with historical associations.",
@@ -467,7 +467,7 @@
     ]
   },
   "I034": {
-    "answer": "Use a formal workflow: request, check that no existing content or alternative meets the need, model, validate, review and approve, then release. Validation covers classification and SNOMED CT's automated validation rules; review covers editorial guidance and clinical usability by a peer reviewer; approval is by the clinical owner for the domain. Nothing should be published with unresolved errors or warnings.",
+    "answer": "To govern and approve new extension content, use a formal workflow: request, check that no existing content or alternative meets the need, model, validate, review and approve, then release. Validation covers classification and SNOMED CT's automated validation rules; review covers editorial guidance and clinical usability by a peer reviewer; approval is by the clinical owner for the domain. Nothing should be published with unresolved errors or warnings.",
     "keyPoints": [
       "<strong>Assess:</strong> record the purpose, the search performed and why extension content is needed.",
       "<strong>Validate:</strong> classify new concepts and run automated validation on all content, including reference sets.",
@@ -481,7 +481,7 @@
     ]
   },
   "I035": {
-    "answer": "Distribute extension content as versioned RF2 files with a version date and module ID, aligned to the releases of the editions it depends on. Decide whether to distribute it on its own or packaged as an edition with everything it depends on; most producers publish an edition because it saves every consumer from assembling the dependency chain. Document dependencies and load order, publish release notes, and make sure recipients are licensed.",
+    "answer": "To distribute and version SNOMED CT extensions, distribute extension content as versioned RF2 files with a version date and module ID, aligned to the releases of the editions it depends on. Decide whether to distribute it on its own or packaged as an edition with everything it depends on; most producers publish an edition because it saves every consumer from assembling the dependency chain. Document dependencies and load order, publish release notes, and make sure recipients are licensed.",
     "keyPoints": [
       "<strong>Package:</strong> RF2 files with a consistent effective time and module ID.",
       "<strong>Dependencies:</strong> record them in the module dependency reference set and document load order.",
@@ -509,7 +509,7 @@
     ]
   },
   "I037": {
-    "answer": "Keep the clinical data language-neutral: store concept IDs (with the term the user selected and its language) and resolve display terms per user. Store each user's language preference and pass it to the terminology service on every search and lookup. Configure language reference sets with a priority and fallback order per user group, show a marker when a fallback term is displayed, and support language-appropriate search, including accented characters.",
+    "answer": "To support multilingual users in system design, keep the clinical data language-neutral: store concept IDs (with the term the user selected and its language) and resolve display terms per user. Store each user's language preference and pass it to the terminology service on every search and lookup. Configure language reference sets with a priority and fallback order per user group, show a marker when a fallback term is displayed, and support language-appropriate search, including accented characters.",
     "keyPoints": [
       "<strong>Data model:</strong> one data model for all languages; the code carries the meaning.",
       "<strong>Per-user language:</strong> send an ordered list of language reference sets with every terminology request, ending with English as the fallback. If clinicians and patients need different terms, keep a list for each audience.",
@@ -523,7 +523,7 @@
     ]
   },
   "I038": {
-    "answer": "Start from what exists: adopt national or published translations and coordinate with your NRC to avoid duplicating work. For gaps in your scope, run a structured workflow: select concepts, translate following agreed guidelines, review clinically and linguistically, approve, and release as RF2 descriptions with a language reference set in an extension. Measure coverage of your scope, use it as release readiness criteria, and repeat the cycle for new and changed concepts in each release.",
+    "answer": "To manage translations as a terminologist, start from what exists: adopt national or published translations and coordinate with your NRC to avoid duplicating work. For gaps in your scope, run a structured workflow: select concepts, translate following agreed guidelines, review clinically and linguistically, approve, and release as RF2 descriptions with a language reference set in an extension. Measure coverage of your scope, use it as release readiness criteria, and repeat the cycle for new and changed concepts in each release.",
     "keyPoints": [
       "<strong>Coordinate:</strong> agree with your NRC what is maintained nationally and what locally.",
       "<strong>Tooling:</strong> use a translation tool with review and RF2 export, then manage the release in your extension (for example in Simplex).",
@@ -537,7 +537,7 @@
     ]
   },
   "I039": {
-    "answer": "First confirm the need: search thoroughly, including synonyms and inactive concepts, and consider a reference set, synonym, translation or content request instead. When a concept is needed, model it according to the concept model (MRCM) and Editorial Guide, classify it, run validation, and have it peer reviewed. Use tools that support this, such as Simplex for basic needs or the Authoring Platform where you have access. Every concept you create needs review on each release it depends on.",
+    "answer": "To create and maintain extension content as a terminologist, first confirm the need: search thoroughly, including synonyms and inactive concepts, and consider a reference set, synonym, translation or content request instead. When a concept is needed, model it according to the concept model (MRCM) and Editorial Guide, classify it, run validation, and have it peer reviewed. Use tools that support this, such as Simplex for basic needs or the Authoring Platform where you have access. Every concept you create needs review on each release it depends on.",
     "keyPoints": [
       "<strong>Search first:</strong> many apparent gaps are covered by existing content.",
       "<strong>Model:</strong> follow the MRCM and Editorial Guide; classify and check the inferred hierarchy.",
@@ -550,7 +550,7 @@
     ]
   },
   "I040": {
-    "answer": "Run translations and extension content through the same overall change control, with review criteria that fit each. Translations need approval by people fluent in the clinical domain and the language. New concepts need concept model review, classification, validation and clinical sign-off. Both need named owners, a release cycle aligned with the SNOMED CT releases you depend on, and alignment with your NRC's policies.",
+    "answer": "To ensure governance of translations and extensions, run them through the same overall change control, with review criteria that fit each. Translations need approval by people fluent in the clinical domain and the language. New concepts need concept model review, classification, validation and clinical sign-off. Both need named owners, a release cycle aligned with the SNOMED CT releases you depend on, and alignment with your NRC's policies.",
     "keyPoints": [
       "<strong>Owners:</strong> name an owner for translations and for extension content.",
       "<strong>Criteria:</strong> linguistic and clinical review for translations; modelling review and validation for concepts.",
@@ -565,7 +565,7 @@
     ]
   },
   "I041": {
-    "answer": "Use a precoordinated concept when one represents the meaning. Consider postcoordination when no suitable concept exists, when users need more detail than precoordinated content provides, or for mapping, exchange and natural language processing use cases. Before choosing it, consider the alternatives: request or add the concept in an extension, or record the extra detail (such as laterality or severity) in separate information model fields. Postcoordination needs systems that can store, validate, classify and query expressions.",
+    "answer": "When deciding whether to use postcoordination instead of precoordinated concepts, use a precoordinated concept when one represents the meaning. Consider postcoordination when no suitable concept exists, when users need more detail than precoordinated content provides, or for mapping, exchange and natural language processing use cases. Before choosing it, consider the alternatives: request or add the concept in an extension, or record the extra detail (such as laterality or severity) in separate information model fields. Postcoordination needs systems that can store, validate, classify and query expressions.",
     "keyPoints": [
       "<strong>Prefer precoordination:</strong> it is simpler to record, validate, exchange and query, and needs no special support in receiving systems.",
       "<strong>Alternatives:</strong> a content request, an extension concept, or separate fields for refinements.",
@@ -608,7 +608,7 @@
     ]
   },
   "I044": {
-    "answer": "SNOMED CT is a polyhierarchy: each concept has one or more 'is a' parents, so you can select a concept and all its subtypes in one step (subsumption, &lt;&lt; in ECL). Defining relationships (finding site, morphology, causative agent and others) describe meaning and let you select concepts by their properties. Together they let value sets, decision support rules and analytics follow meaning rather than lists of codes. Because a concept can sit in several categories, counts across categories can overlap.",
+    "answer": "Understanding how SNOMED CT hierarchies and relationships impact implementation is essential: SNOMED CT is a polyhierarchy where each concept has one or more 'is a' parents, so you can select a concept and all its subtypes in one step (subsumption, &lt;&lt; in ECL). Defining relationships (finding site, morphology, causative agent and others) describe meaning and let you select concepts by their properties. Together they let value sets, decision support rules and analytics follow meaning rather than lists of codes. Because a concept can sit in several categories, counts across categories can overlap.",
     "keyPoints": [
       "<strong>Subsumption:</strong> &lt;&lt; selects a concept and all its descendants, including those added in later releases.",
       "<strong>Attributes:</strong> ECL refinements select by defining relationships, for example by finding site.",
@@ -623,7 +623,7 @@
     ]
   },
   "I045": {
-    "answer": "Follow the SNOMED CT Editorial Guide and the concept model (MRCM). Each concept needs a unique fully specified name with the right semantic tag, a preferred term in each language reference set, a correct place in the hierarchy, and defining relationships that follow the attribute rules for its domain. Model meaning without context such as 'history of', which belongs in the information model or the situation hierarchy. Classify and validate after every change.",
+    "answer": "When creating new concepts, the modeling principles to follow are set out in the SNOMED CT Editorial Guide and the concept model (MRCM). Each concept needs a unique fully specified name with the right semantic tag, a preferred term in each language reference set, a correct place in the hierarchy, and defining relationships that follow the attribute rules for its domain. Model meaning without context such as 'history of', which belongs in the information model or the situation hierarchy. Classify and validate after every change.",
     "keyPoints": [
       "<strong>Editorial Guide:</strong> follow its naming and modelling conventions.",
       "<strong>Concept model:</strong> use attributes and values the MRCM allows for the domain.",
@@ -651,7 +651,7 @@
     ]
   },
   "I047": {
-    "answer": "Measure against the objectives the implementation was meant to achieve, not just technical completion. Pick a small set of measurable targets (for example structured coding rate on the problem list, decision support alert accuracy, exchange success rate, or report turnaround), record a baseline before go-live, and measure again at go-live and at agreed intervals. Combine these outcome measures with terminology quality measures and clinician feedback, and act on the results.",
+    "answer": "To measure the success of SNOMED CT implementation, measure against the objectives the implementation was meant to achieve, not just technical completion. Pick a small set of measurable targets (for example structured coding rate on the problem list, decision support alert accuracy, exchange success rate, or report turnaround), record a baseline before go-live, and measure again at go-live and at agreed intervals. Combine these outcome measures with terminology quality measures and clinician feedback, and act on the results.",
     "keyPoints": [
       "<strong>Objectives:</strong> agree three or four measurable objectives at the start.",
       "<strong>Baseline:</strong> measure before go-live so change can be shown.",
@@ -665,7 +665,7 @@
     ]
   },
   "I048": {
-    "answer": "Track a small set of indicators that point to action. For usage: structured coding rate per field and free-text or no-match rate. For quality: codes outside a field's value set, records using inactive concepts, and coding at an inappropriately general level. For the process: change request turnaround and time to adopt new releases. Automate most measures with ECL-based queries, set baselines at go-live, and review them regularly with clinical governance.",
+    "answer": "To track KPIs for terminology quality and usage, monitor a small set of indicators that point to action. For usage: structured coding rate per field and free-text or no-match rate. For quality: codes outside a field's value set, records using inactive concepts, and coding at an inappropriately general level. For the process: change request turnaround and time to adopt new releases. Automate most measures with ECL-based queries, set baselines at go-live, and review them regularly with clinical governance.",
     "keyPoints": [
       "<strong>Adoption:</strong> structured coding rate is the primary adoption indicator.",
       "<strong>Early warning:</strong> free-text and no-match rates reveal search or value set problems.",
@@ -678,7 +678,7 @@
     ]
   },
   "I049": {
-    "answer": "The main risks are wrong concepts selected, context lost (a suspected or family history entry read as a confirmed diagnosis), silent free text, and content gone stale after releases. Mitigate them by design: scoped value sets and good search, an explicit no-match pathway, code validation at entry and on receipt, context recorded in the information model, testing upgrades in a non-production environment, and automated quality checks after every release, with named clinical owners for value sets and rules.",
+    "answer": "To mitigate risks in terminology-driven workflows, the main risks are wrong concepts selected, context lost (a suspected or family history entry read as a confirmed diagnosis), silent free text, and content gone stale after releases. Mitigate them by design: scoped value sets and good search, an explicit no-match pathway, code validation at entry and on receipt, context recorded in the information model, testing upgrades in a non-production environment, and automated quality checks after every release, with named clinical owners for value sets and rules.",
     "keyPoints": [
       "<strong>Entry:</strong> scope fields, display preferred terms, and validate codes.",
       "<strong>Context:</strong> record status, certainty and subject, and read them in rules and reports.",
@@ -693,7 +693,7 @@
     ]
   },
   "I050": {
-    "answer": "Every organisation that uses SNOMED CT must hold an Affiliate License from SNOMED International or be covered by a sublicence from an Affiliate. In SNOMED International member countries, SNOMED International charges no fee; you register through your NRC or the Member Licensing and Distribution Service (MLDS), and members may add national conditions. In non-member countries, apply through MLDS and report use before it begins; fees depend on the country, and licensing is free in the poorest countries.",
+    "answer": "The licensing requirements for using SNOMED CT are that every organisation must hold an Affiliate License from SNOMED International or be covered by a sublicence from an Affiliate. In SNOMED International member countries, SNOMED International charges no fee; you register through your NRC or the Member Licensing and Distribution Service (MLDS), and members may add national conditions. In non-member countries, apply through MLDS and report use before it begins; fees depend on the country, and licensing is free in the poorest countries.",
     "keyPoints": [
       "<strong>Members:</strong> no fee from SNOMED International; check your NRC's national licence conditions.",
       "<strong>Non-members:</strong> apply through MLDS; fees may apply per institution or service.",
@@ -736,7 +736,7 @@
     ]
   },
   "I053": {
-    "answer": "Each problem list entry needs at least a SNOMED CT concept for the condition, with the term selected. Record its clinical status (such as active or resolved), relevant dates and who recorded it. Decide with clinicians which kinds of concepts belong on the list: disorders, findings, symptoms or social circumstances. There is no single definition of a problem. Keep context, such as suspected or family history, in separate fields rather than in the list. Structure the list for both care (active problems first) and analysis (full history queryable).",
+    "answer": "To define the content and structure of a problem list, each entry needs at least a SNOMED CT concept for the condition, with the term selected. Record its clinical status (such as active or resolved), relevant dates and who recorded it. Decide with clinicians which kinds of concepts belong on the list: disorders, findings, symptoms or social circumstances. There is no single definition of a problem. Keep context, such as suspected or family history, in separate fields rather than in the list. Structure the list for both care (active problems first) and analysis (full history queryable).",
     "keyPoints": [
       "<strong>Content:</strong> agree which hierarchies are in scope and express them as an ECL constraint or a managed subset (a curated, versioned list of concepts with a named owner who keeps it up to date, such as a national problem list subset).",
       "<strong>Structure:</strong> code, term, status, onset and recording dates, and author.",
@@ -766,7 +766,7 @@
     ]
   },
   "I055": {
-    "answer": "Treat each structured field as a question with an answer. Bind the question's meaning to a SNOMED CT concept (an observable entity for measurements and coded assessments, a clinical finding for yes/no questions, a situation where the question itself carries context such as family history) and bind the allowed answers to a value set or a value such as a quantity. Decide where context such as present, absent, suspected or family history is recorded: in the information model or in the concept, never both. Reuse existing implementation guides and standard models where they exist, and code only data that will be reused.",
+    "answer": "To use SNOMED CT in clinical documentation templates and forms, treat each structured field as a question with an answer. Bind the question's meaning to a SNOMED CT concept (an observable entity for measurements and coded assessments, a clinical finding for yes/no questions, a situation where the question itself carries context such as family history) and bind the allowed answers to a value set or a value such as a quantity. Decide where context such as present, absent, suspected or family history is recorded: in the information model or in the concept, never both. Reuse existing implementation guides and standard models where they exist, and code only data that will be reused.",
     "keyPoints": [
       "<strong>Prioritise:</strong> code fields that feed decision support, analytics or exchange; keep narrative where it adds value.",
       "<strong>Reuse:</strong> check SNOMED International implementation guides, FHIR profiles, archetypes and national templates first.",
@@ -781,7 +781,7 @@
     ]
   },
   "I056": {
-    "answer": "Consistent coding follows from well-scoped fields, good search and clear forms, backed by monitoring and feedback. Fix search and value sets before making fields mandatory, validate codes at entry, and make context explicit so the same situation is recorded the same way. Track free-text, no-match and out-of-scope rates per field and department, investigate the causes, and give clinicians a quick route to report problems and request content.",
+    "answer": "To ensure consistent and high-quality coding during clinical documentation, consistent coding follows from well-scoped fields, good search and clear forms, backed by monitoring and feedback. Fix search and value sets before making fields mandatory, validate codes at entry, and make context explicit so the same situation is recorded the same way. Track free-text, no-match and out-of-scope rates per field and department, investigate the causes, and give clinicians a quick route to report problems and request content.",
     "keyPoints": [
       "<strong>Design:</strong> scope each field and use question and answer patterns consistently.",
       "<strong>Validate:</strong> check codes at entry for activity and value set membership.",
@@ -796,7 +796,7 @@
     ]
   },
   "I057": {
-    "answer": "Separate two layers. The clinical entities a rule refers to (conditions, findings, procedures, medications) are represented with SNOMED CT value sets, ideally defined with ECL such as &lt;&lt; 73211009 |Diabetes mellitus|. The decision logic (combinations, thresholds, timing, actions) is written in the CDS engine's formalism and references the value sets by URL. At runtime the engine asks the terminology service whether patient data falls within a value set, and checks record context such as status and verification. Rules are only as reliable as the coded data they query, so test them against real patient data, including records coded with now-inactive concepts.",
+    "answer": "To support clinical decision support using SNOMED CT, it is important to separate two layers. The clinical entities a rule refers to (conditions, findings, procedures, medications) are represented with SNOMED CT value sets, ideally defined with ECL such as &lt;&lt; 73211009 |Diabetes mellitus|. The decision logic (combinations, thresholds, timing, actions) is written in the CDS engine's formalism and references the value sets by URL. At runtime the engine asks the terminology service whether patient data falls within a value set, and checks record context such as status and verification. Rules are only as reliable as the coded data they query, so test them against real patient data, including records coded with now-inactive concepts.",
     "keyPoints": [
       "<strong>Document:</strong> write each rule in plain clinical language first.",
       "<strong>Separate:</strong> terminology in value sets; logic in the engine; no code lists inside rule logic.",
@@ -811,7 +811,7 @@
     ]
   },
   "I058": {
-    "answer": "Define each rule element as its own value set, usually with ECL (for example a disease concept and all its subtypes), and publish it as a versioned FHIR ValueSet with a canonical URL that the rule references. Have clinicians review the expanded list, record the edition and version used, and give each value set an owner. On each release, compare the new expansion with the previous one and check that the rule still behaves as intended.",
+    "answer": "To define and manage value sets for CDS rules, define each rule element as its own value set, usually with ECL (for example a disease concept and all its subtypes), and publish it as a versioned FHIR ValueSet with a canonical URL that the rule references. Have clinicians review the expanded list, record the edition and version used, and give each value set an owner. On each release, compare the new expansion with the previous one and check that the rule still behaves as intended.",
     "keyPoints": [
       "<strong>One element, one value set:</strong> reusable, reviewable and versioned independently of the logic.",
       "<strong>Define:</strong> prefer ECL; keep thresholds, timing and combinations out of the value set.",
@@ -825,7 +825,7 @@
     ]
   },
   "I059": {
-    "answer": "Start from the analytic question: who is counted, over what period, from which data, and what output is needed. Define each clinical category with SNOMED CT, usually subsumption with ECL, and combine it with the record query using a terminology service, a transitive closure table, or pre-expanded sets. Check record context (confirmed, suspected, family history), include data coded with now-inactive concepts through historical associations, and remember that categories can overlap.",
+    "answer": "To use SNOMED CT data for reporting and analytics, start from the analytic question: who is counted, over what period, from which data, and what output is needed. Define each clinical category with SNOMED CT, usually subsumption with ECL, and combine it with the record query using a terminology service, a transitive closure table, or pre-expanded sets. Check record context (confirmed, suspected, family history), include data coded with now-inactive concepts through historical associations, and remember that categories can overlap.",
     "keyPoints": [
       "<strong>Decompose:</strong> separate clinical categories (terminology) from record logic (dates, counts, demographics).",
       "<strong>Prepare data:</strong> bring other code systems in through maps in the right direction and keep original codes.",
@@ -839,7 +839,7 @@
     ]
   },
   "I060": {
-    "answer": "Group concepts by subsumption: an ECL expression such as &lt;&lt; 50043002 |Disorder of respiratory system| selects a concept and all its subtypes. Use attribute refinements where a group is defined by properties such as finding site, and reference sets where the grouping is curated and not expressed by the hierarchy. Because SNOMED CT is a polyhierarchy, one concept can fall into several groups; where each case must be counted once, use a mutually exclusive grouping or map to a classification.",
+    "answer": "To group and aggregate SNOMED CT concepts for reporting, use subsumption: an ECL expression such as &lt;&lt; 50043002 |Disorder of respiratory system| selects a concept and all its subtypes. Use attribute refinements where a group is defined by properties such as finding site, and reference sets where the grouping is curated and not expressed by the hierarchy. Because SNOMED CT is a polyhierarchy, one concept can fall into several groups; where each case must be counted once, use a mutually exclusive grouping or map to a classification.",
     "keyPoints": [
       "<strong>Subsumption:</strong> the default way to aggregate detailed concepts into broader categories.",
       "<strong>Review:</strong> check each expansion for unwanted subtypes and exclude them with MINUS.",
@@ -855,7 +855,7 @@
     ]
   },
   "I061": {
-    "answer": "Follow the SNOMED International Allergy Implementation Guide rather than designing a local model. The causative agent is usually coded as a substance or product, with the type (allergy or intolerance), criticality and verification status held in the information model; alternatively, a single 'allergy to' finding carries the agent and reaction type together. Reactions are coded as clinical findings. This pattern aligns with the FHIR AllergyIntolerance resource and the International Patient Summary, and lets drug-allergy checks use subsumption on substances and products.",
+    "answer": "To record allergies and adverse reactions using SNOMED CT, follow the SNOMED International Allergy Implementation Guide rather than designing a local model. The causative agent is usually coded as a substance or product, with the type (allergy or intolerance), criticality and verification status held in the information model; alternatively, a single 'allergy to' finding carries the agent and reaction type together. Reactions are coded as clinical findings. This pattern aligns with the FHIR AllergyIntolerance resource and the International Patient Summary, and lets drug-allergy checks use subsumption on substances and products.",
     "keyPoints": [
       "<strong>Agent:</strong> code it as a substance or product, so checks can use the substance and product hierarchies.",
       "<strong>Reaction:</strong> code manifestations as clinical findings, with severity in the record structure.",
@@ -871,7 +871,7 @@
     ]
   },
   "I062": {
-    "answer": "Carry SNOMED CT codes in FHIR resources such as Condition, Observation, Procedure and AllergyIntolerance, using the system http://snomed.info/sct and, where precision matters, the edition and version. Bind each coded element to a value set (often ECL-based) with an agreed binding strength, and use a FHIR terminology service on both sides for $expand, $validate-code, $lookup, $subsumes and $translate; SNOMED International's public server is for evaluation only, not production. Receivers validate incoming codes and display preferred terms in their own language.",
+    "answer": "To exchange SNOMED CT-coded data between systems using FHIR, carry SNOMED CT codes in FHIR resources such as Condition, Observation, Procedure and AllergyIntolerance, using the system http://snomed.info/sct and, where precision matters, the edition and version. Bind each coded element to a value set (often ECL-based) with an agreed binding strength, and use a FHIR terminology service on both sides for $expand, $validate-code, $lookup, $subsumes and $translate; SNOMED International's public server is for evaluation only, not production. Receivers validate incoming codes and display preferred terms in their own language.",
     "keyPoints": [
       "<strong>Bindings:</strong> document element paths, value sets and binding strength; reuse an implementation guide where one exists.",
       "<strong>Versioning:</strong> declare the edition and version so receivers can validate.",
@@ -886,7 +886,7 @@
     ]
   },
   "I063": {
-    "answer": "Declare the code system and, where precision matters, the edition and version, using the SNOMED CT URI Specification. In FHIR the system is always http://snomed.info/sct and the version is http://snomed.info/sct/{module}/version/{YYYYMMDD}, where the module identifies the edition: 900000000000207008 for the International Edition, or your national edition's module. Sender and receiver should agree the edition, how versions move forward, and a transition window around upgrades.",
+    "answer": "When declaring the SNOMED CT edition and version in exchanged resources, declare the code system and, where precision matters, the edition and version, using the SNOMED CT URI Specification. In FHIR the system is always http://snomed.info/sct and the version is http://snomed.info/sct/{module}/version/{YYYYMMDD}, where the module identifies the edition: 900000000000207008 for the International Edition, or your national edition's module. Sender and receiver should agree the edition, how versions move forward, and a transition window around upgrades.",
     "keyPoints": [
       "<strong>System:</strong> http://snomed.info/sct, whatever the edition.",
       "<strong>Version:</strong> http://snomed.info/sct/{module}/version/{YYYYMMDD}, for example the edition module and release date.",
@@ -902,7 +902,7 @@
     ]
   },
   "I064": {
-    "answer": "The receiver displays the preferred term from its own language reference set, retrieved from its terminology service (in FHIR, $lookup with the displayLanguage parameter). The display text in received data reflects the sender's language and locale, so it is not authoritative, but it is good practice to keep it available, for example as a secondary label, so clinicians can see what the sender recorded. Agree this approach with exchange partners, especially across languages or countries.",
+    "answer": "When deciding which display text a receiving system should show for SNOMED CT codes in different locales, the receiver should display the preferred term from its own language reference set, retrieved from its terminology service (in FHIR, $lookup with the displayLanguage parameter). The display text in received data reflects the sender's language and locale, so it is not authoritative, but it is good practice to keep it available, for example as a secondary label, so clinicians can see what the sender recorded. Agree this approach with exchange partners, especially across languages or countries.",
     "keyPoints": [
       "<strong>Receiver's term:</strong> resolve the preferred term in the receiver's language.",
       "<strong>Sender's term:</strong> preserve the sender's display text and the clinician's original text as secondary information.",
@@ -916,7 +916,7 @@
     ]
   },
   "I075": {
-    "answer": "SNOMED CT supports many languages through language reference sets, which attach preferred terms and acceptable synonyms in each language or dialect to the same concepts. Adopt the language reference sets published by SNOMED International or your NRC, load them into your terminology service with a priority and fallback order per user group, and store language-neutral concept IDs. Fill gaps in your scope with governed local translations released in an extension.",
+    "answer": "To support multiple languages in SNOMED CT, language reference sets attach preferred terms and acceptable synonyms in each language or dialect to the same concepts. Adopt the language reference sets published by SNOMED International or your NRC, load them into your terminology service with a priority and fallback order per user group, and store language-neutral concept IDs. Fill gaps in your scope with governed local translations released in an extension.",
     "keyPoints": [
       "<strong>Find:</strong> check SNOMED International and your NRC for published language reference sets.",
       "<strong>Configure:</strong> set language priority and fallback for search and display.",
@@ -943,7 +943,7 @@
     ]
   },
   "I065": {
-    "answer": "SNOMED CT meaning is carried by the concept and its formal definition, not by the term, so the same concept ID means the same thing in every language. Make the concept ID the primary data element in records and exchange, and resolve display terms for each user's language from the terminology service. Keep translations accurate through clinical and linguistic review, so that a term in each language conveys the same meaning as the concept's definition.",
+    "answer": "To ensure consistent meaning across languages, note that SNOMED CT meaning is carried by the concept and its formal definition, not by the term, so the same concept ID means the same thing in every language. Make the concept ID the primary data element in records and exchange, and resolve display terms for each user's language from the terminology service. Keep translations accurate through clinical and linguistic review, so that a term in each language conveys the same meaning as the concept's definition.",
     "keyPoints": [
       "<strong>Code first:</strong> store and exchange concept IDs; terms are for display.",
       "<strong>Resolve locally:</strong> each system displays the preferred term in its own language.",
@@ -957,7 +957,7 @@
     ]
   },
   "I066": {
-    "answer": "Store the concept ID with the term selected, and render documents using the preferred term in each reader's language from the terminology service, rather than hard-coding terms in templates. Where a concept has no translation, show a fallback term (typically the English preferred term) with a clear language marker. For signed or legal documents, keep the original wording as recorded alongside any translated display.",
+    "answer": "To handle translations in clinical documentation, store the concept ID with the term selected, and render documents using the preferred term in each reader's language from the terminology service, rather than hard-coding terms in templates. Where a concept has no translation, show a fallback term (typically the English preferred term) with a clear language marker. For signed or legal documents, keep the original wording as recorded alongside any translated display.",
     "keyPoints": [
       "<strong>Templates:</strong> reference concepts and value sets, not literal term strings.",
       "<strong>Render:</strong> resolve terms at display time in the reader's language.",
@@ -971,7 +971,7 @@
     ]
   },
   "I067": {
-    "answer": "Load the language reference sets for every language you need, configure each user's language and fallback order in the terminology service, and keep the clinical data layer language-neutral by storing concept IDs. Adopt national language reference sets where they exist, add governed local translations for gaps, and review translations on each release. Test search and display with clinicians in each language.",
+    "answer": "To use SNOMED CT in a multilingual healthcare environment, load the language reference sets for every language you need, configure each user's language and fallback order in the terminology service, and keep the clinical data layer language-neutral by storing concept IDs. Adopt national language reference sets where they exist, add governed local translations for gaps, and review translations on each release. Test search and display with clinicians in each language.",
     "keyPoints": [
       "<strong>Load:</strong> all required language reference sets for your edition.",
       "<strong>Configure:</strong> per-user language and fallback order.",
@@ -1002,7 +1002,7 @@
     ]
   },
   "I069": {
-    "answer": "Define the cohort clinically first: inclusion and exclusion criteria, time period and data sources. Express each clinical criterion as an ECL definition (subsumption, refinements, reference sets, combined with AND, OR and MINUS) and keep record logic such as dates and counts in the record query. Include inactive concepts through historical associations, check context such as family history or refuted status, validate with clinicians against known patients, and version definitions so cohorts can be reproduced.",
+    "answer": "To design cohort queries using SNOMED CT hierarchies, define the cohort clinically first: inclusion and exclusion criteria, time period and data sources. Express each clinical criterion as an ECL definition (subsumption, refinements, reference sets, combined with AND, OR and MINUS) and keep record logic such as dates and counts in the record query. Include inactive concepts through historical associations, check context such as family history or refuted status, validate with clinicians against known patients, and version definitions so cohorts can be reproduced.",
     "keyPoints": [
       "<strong>Criteria:</strong> write them in clinical language before writing ECL.",
       "<strong>Define:</strong> one ECL definition per clinical criterion; reuse as value sets.",
@@ -1032,7 +1032,7 @@
     ]
   },
   "I071": {
-    "answer": "During transition, keep legacy codes and SNOMED CT codes side by side: store the original code and the mapped concept, and send both in exchanges where partners need them (for example as two codings in a FHIR CodeableConcept). Agree with exchange partners which code is primary and when the legacy code system will be retired. After cutover, keep legacy codes in historical records for audit and longitudinal queries, and keep maps maintained while both are in use.",
+    "answer": "To manage legacy codes alongside SNOMED CT during transition, keep them side by side: store the original code and the mapped concept, and send both in exchanges where partners need them (for example as two codings in a FHIR CodeableConcept). Agree with exchange partners which code is primary and when the legacy code system will be retired. After cutover, keep legacy codes in historical records for audit and longitudinal queries, and keep maps maintained while both are in use.",
     "keyPoints": [
       "<strong>Parallel:</strong> store both codes with provenance of the mapping.",
       "<strong>Exchange:</strong> carry both codings and agree which is primary.",
@@ -1047,7 +1047,7 @@
     ]
   },
   "I072": {
-    "answer": "Start from the outcomes you need: which workflows will use SNOMED CT (problem lists, documentation, decision support, analytics, exchange) and why. Prioritise by clinical value and feasibility, decide per domain whether clinicians select SNOMED CT directly or it is used behind the scenes, and put the shared foundations in place: licensing, a terminology service with your edition, value set management, release management and governance with named owners. Set measurable targets before go-live.",
+    "answer": "To define a SNOMED CT implementation strategy, start from the outcomes you need: which workflows will use SNOMED CT (problem lists, documentation, decision support, analytics, exchange) and why. Prioritise by clinical value and feasibility, decide per domain whether clinicians select SNOMED CT directly or it is used behind the scenes, and put the shared foundations in place: licensing, a terminology service with your edition, value set management, release management and governance with named owners. Set measurable targets before go-live.",
     "keyPoints": [
       "<strong>Objectives:</strong> select a small number of measurable objectives.",
       "<strong>Prioritise:</strong> start with high-value, bounded use cases.",
@@ -1062,7 +1062,7 @@
     ]
   },
   "I073": {
-    "answer": "Start with a contained, high-value use case, such as problem lists or allergies, and build the shared foundations (terminology service, value set management, release management, governance) in that first phase so later phases reuse them. Expand use case by use case, measuring results and refining processes at each step. Plan for SNOMED CT releases from the start, and treat a minimal first phase as a deliberate step with a plan to expand, not a final state.",
+    "answer": "To phase SNOMED CT implementation across systems and workflows, start with a contained, high-value use case, such as problem lists or allergies, and build the shared foundations (terminology service, value set management, release management, governance) in that first phase so later phases reuse them. Expand use case by use case, measuring results and refining processes at each step. Plan for SNOMED CT releases from the start, and treat a minimal first phase as a deliberate step with a plan to expand, not a final state.",
     "keyPoints": [
       "<strong>First phase:</strong> bounded scope with clear clinical value.",
       "<strong>Foundations first:</strong> build shared services and governance once.",
@@ -1077,7 +1077,7 @@
     ]
   },
   "I074": {
-    "answer": "The main clinical risks are a wrong concept in the record, lost context (a suspected or family history entry read as a confirmed diagnosis), silent free text, inactive or out-of-date content after releases, and incorrect or unreviewed maps. Identify the risks for each workflow with clinical safety staff, then mitigate: scoped value sets and good search, validation, explicit context fields, an explicit no-match pathway, testing upgrades before production, automated quality checks, and named clinical owners for each coded field and rule.",
+    "answer": "To identify and manage clinical risks of incorrect SNOMED CT usage, the main risks are a wrong concept in the record, lost context (a suspected or family history entry read as a confirmed diagnosis), silent free text, inactive or out-of-date content after releases, and incorrect or unreviewed maps. Identify the risks for each workflow with clinical safety staff, then mitigate: scoped value sets and good search, validation, explicit context fields, an explicit no-match pathway, testing upgrades before production, automated quality checks, and named clinical owners for each coded field and rule.",
     "keyPoints": [
       "<strong>Assess:</strong> include terminology in clinical safety assessments for each workflow.",
       "<strong>Prevent:</strong> scope, validate and record context at entry.",
@@ -1092,7 +1092,7 @@
     ]
   },
   "I077": {
-    "answer": "A SNOMED CT code alone does not say whether a condition is the patient's own, confirmed or current. That context is usually held in the information model (for example clinical and verification status, or a family history record), and sometimes in the concept itself, such as a 'history of' situation. Decompose each rule so that the terminology part checks the concept and the logic part checks its context, and find out how each source system records context before writing the rule. Test with records that should not fire.",
+    "answer": "To stop CDS rules from firing on family history, suspected or resolved conditions, recognise that a SNOMED CT code alone does not say whether a condition is the patient's own, confirmed or current. That context is usually held in the information model (for example clinical and verification status, or a family history record), and sometimes in the concept itself, such as a 'history of' situation. Decompose each rule so that the terminology part checks the concept and the logic part checks its context, and find out how each source system records context before writing the rule. Test with records that should not fire.",
     "keyPoints": [
       "<strong>Find the context:</strong> agree where each source records status, certainty and subject.",
       "<strong>Check it in the logic:</strong> test status and verification fields in the rule, not only value set membership.",
@@ -1106,7 +1106,7 @@
     ]
   },
   "I078": {
-    "answer": "Both work, with different trade-offs. Runtime checks call the terminology service when a rule fires (in FHIR, $validate-code against a value set or $subsumes between two concepts), so rules always reflect the configured release, but every evaluation depends on a reliable, low-latency service. Pre-expanded sets are expanded in advance and stored locally, which is fast and has no runtime dependency, but they must be refreshed on every release or new subtypes are silently missed. Either way, rules reference value sets rather than embedding code lists.",
+    "answer": "When choosing whether CDS rules should check SNOMED CT at runtime or use pre-expanded concept sets, both approaches work, with different trade-offs. Runtime checks call the terminology service when a rule fires (in FHIR, $validate-code against a value set or $subsumes between two concepts), so rules always reflect the configured release, but every evaluation depends on a reliable, low-latency service. Pre-expanded sets are expanded in advance and stored locally, which is fast and has no runtime dependency, but they must be refreshed on every release or new subtypes are silently missed. Either way, rules reference value sets rather than embedding code lists.",
     "keyPoints": [
       "<strong>Runtime:</strong> accurate and current; needs a reliable, fast terminology service.",
       "<strong>Pre-expanded:</strong> suits high-frequency rules; needs a scheduled refresh on each release.",
@@ -1120,7 +1120,7 @@
     ]
   },
   "I079": {
-    "answer": "Treat each rule as governed clinical content. Before go-live, test it against real patient data, including records coded with older, now-inactive concepts, and have clinical experts check both the expanded value sets and the rule's results. Approve it formally, recording the evidence base, the value sets and versions used, and a review date. After go-live, re-test rules when their value sets change or a new SNOMED CT release is adopted, and retire rules when the evidence changes.",
+    "answer": "To test, approve and maintain CDS rules that use SNOMED CT, treat each rule as governed clinical content. Before go-live, test it against real patient data, including records coded with older, now-inactive concepts, and have clinical experts check both the expanded value sets and the rule's results. Approve it formally, recording the evidence base, the value sets and versions used, and a review date. After go-live, re-test rules when their value sets change or a new SNOMED CT release is adopted, and retire rules when the evidence changes.",
     "keyPoints": [
       "<strong>Source of truth:</strong> the plain-language rule and its evidence base.",
       "<strong>Test:</strong> use real data, historical codes, and cases that should not fire.",
@@ -1135,7 +1135,7 @@
     ]
   },
   "I080": {
-    "answer": "The same SNOMED CT concept can mean different things depending on context: a finding may be present, absent, suspected, in the past, or in a family member. Context can be carried by the information model, using context-free concepts as codes and separate fields for status, certainty, timing and subject (as in FHIR resources), or by SNOMED CT concepts that include context, such as 'history of' or family history situations. Either is valid, but agree per field which approach is used, document it, and record each piece of context once, in one place.",
+    "answer": "To represent clinical context such as family history, suspected or absent findings, recognise that the same SNOMED CT concept can mean different things depending on context: a finding may be present, absent, suspected, in the past, or in a family member. Context can be carried by the information model, using context-free concepts as codes and separate fields for status, certainty, timing and subject (as in FHIR resources), or by SNOMED CT concepts that include context, such as 'history of' or family history situations. Either is valid, but agree per field which approach is used, document it, and record each piece of context once, in one place.",
     "keyPoints": [
       "<strong>Information model:</strong> bind context-free concepts and use fields for status, certainty and subject.",
       "<strong>In SNOMED CT:</strong> use situations with explicit context where the question itself carries context.",
@@ -1150,7 +1150,7 @@
     ]
   },
   "I081": {
-    "answer": "A FHIR Questionnaire is a shareable form definition. Put a SNOMED CT code on each question (item.code) to bind its meaning, and point coded answers to a value set (answerValueSet) published as a versioned resource. Use enableWhen and other form logic for dependencies between questions, keeping that logic out of the terminology. Answers are held in a QuestionnaireResponse; extract them into clinical resources such as Condition, Observation or AllergyIntolerance so that they can be searched, reused and exchanged.",
+    "answer": "To use FHIR Questionnaires with SNOMED CT, understand that a FHIR Questionnaire is a shareable form definition. Put a SNOMED CT code on each question (item.code) to bind its meaning, and point coded answers to a value set (answerValueSet) published as a versioned resource. Use enableWhen and other form logic for dependencies between questions, keeping that logic out of the terminology. Answers are held in a QuestionnaireResponse; extract them into clinical resources such as Condition, Observation or AllergyIntolerance so that they can be searched, reused and exchanged.",
     "keyPoints": [
       "<strong>Meaning:</strong> item.code states what each question means.",
       "<strong>Answers:</strong> answerValueSet references a versioned value set, not an embedded code list.",
@@ -1165,7 +1165,7 @@
     ]
   },
   "I082": {
-    "answer": "When a concept on the problem list is inactivated, preserve the original records: do nothing with data that has already been recorded. The recorded concept remains fully traceable and still useful through the SNOMED CT history mechanism (historical associations). Update the problem list value set so it contains only active concepts; inactivated concepts should not be used for subsequent recording. Make sure decision support, summaries and queries still find records coded with inactive concepts, for example by following historical associations. Assign someone to review the value set on each release you adopt, and give clinicians a route to request new concepts.",
+    "answer": "When a problem list concept is inactivated in a new SNOMED CT release, the first principle is to preserve the original records: do nothing with data that has already been recorded. The recorded concept remains fully traceable and still useful through the SNOMED CT history mechanism (historical associations). Update the problem list value set so it contains only active concepts; inactivated concepts should not be used for subsequent recording. Make sure decision support, summaries and queries still find records coded with inactive concepts, for example by following historical associations. Assign someone to review the value set on each release you adopt, and give clinicians a route to request new concepts.",
     "keyPoints": [
       "<strong>Preserve:</strong> do nothing with data already recorded; the original concept stays in the record.",
       "<strong>Value set:</strong> update it to contain only active concepts, so inactivated content is not used for new entries.",
@@ -1181,7 +1181,7 @@
     ]
   },
   "I083": {
-    "answer": "Validate each coded element against the declared edition and version (or your own, where none is declared) and against the expected value set; in FHIR, use $validate-code. Check responses for inactive concepts, which some servers flag rather than reject. When validation fails, first rule out invalid codes, then identify the failure mode: a concept not found (often a newer release or another edition), an inactive concept (an older release or historical data), or a valid concept outside the value set. Each needs its own agreed resolution.",
+    "answer": "To validate incoming SNOMED CT codes in a receiving system, validate each coded element against the declared edition and version (or your own, where none is declared) and against the expected value set; in FHIR, use $validate-code. Check responses for inactive concepts, which some servers flag rather than reject. When validation fails, first rule out invalid codes, then identify the failure mode: a concept not found (often a newer release or another edition), an inactive concept (an older release or historical data), or a valid concept outside the value set. Each needs its own agreed resolution.",
     "keyPoints": [
       "<strong>Not found:</strong> check a newer version, then the closest ancestor in your edition, accepting the loss of specificity.",
       "<strong>Inactive:</strong> use historical associations, and refer cases with several targets for clinical review.",
@@ -1196,7 +1196,7 @@
     ]
   },
   "I084": {
-    "answer": "Exchange partners rarely upgrade at the same time. If the sender upgrades first, receivers may not recognise new concepts; if the receiver upgrades first, incoming concepts may be inactive in its version. Before upgrading, agree which releases each partner will adopt, a transition window, and which value set versions apply during it. Declare the edition and version in exchanged data, and make sure every partner can resolve the versions in use, for example through a multi-version terminology server.",
+    "answer": "To coordinate SNOMED CT release upgrades with exchange partners, recognise that exchange partners rarely upgrade at the same time. If the sender upgrades first, receivers may not recognise new concepts; if the receiver upgrades first, incoming concepts may be inactive in its version. Before upgrading, agree which releases each partner will adopt, a transition window, and which value set versions apply during it. Declare the edition and version in exchanged data, and make sure every partner can resolve the versions in use, for example through a multi-version terminology server.",
     "keyPoints": [
       "<strong>Policy:</strong> agree upgrade timing and a transition window with all partners.",
       "<strong>Declare:</strong> send the edition and version so that failures can be diagnosed.",
@@ -1212,7 +1212,7 @@
     ]
   },
   "I085": {
-    "answer": "A map lets data recorded once be reused in another code system, but it shifts meaning wherever source and target are not equivalent, works in one direction only, and needs maintenance for as long as it is used. Before building one, ask whether capturing SNOMED CT directly at the point of care, or having trained coders work from the SNOMED CT record, would give better data. Where a map is needed, look first for an existing, maintained map, such as SNOMED International's SNOMED CT to ICD-10 map.",
+    "answer": "When deciding whether a map is the right solution, recognise that a map lets data recorded once be reused in another code system, but it shifts meaning wherever source and target are not equivalent, works in one direction only, and needs maintenance for as long as it is used. Before building one, ask whether capturing SNOMED CT directly at the point of care, or having trained coders work from the SNOMED CT record, would give better data. Where a map is needed, look first for an existing, maintained map, such as SNOMED International's SNOMED CT to ICD-10 map.",
     "keyPoints": [
       "<strong>Alternatives:</strong> native SNOMED CT capture or coder review may be more accurate.",
       "<strong>Existing maps:</strong> almost always better than building a new one.",
@@ -1226,7 +1226,7 @@
     ]
   },
   "I086": {
-    "answer": "Agree the purpose and mapping rules first: the allowed patterns, the relationship types (equivalent, broader, narrower, no match) and how unmatched codes are handled. Clean up the source data, constrain targets to the relevant SNOMED CT hierarchy, and confirm each candidate's meaning from its fully specified name and defining relationships. Use dedicated mapping tooling such as Snap2SNOMED rather than spreadsheets, match the level of review to the clinical risk, and publish the result as a versioned FHIR ConceptMap or map reference set.",
+    "answer": "To map local or legacy codes into SNOMED CT, agree the purpose and mapping rules first: the allowed patterns, the relationship types (equivalent, broader, narrower, no match) and how unmatched codes are handled. Clean up the source data, constrain targets to the relevant SNOMED CT hierarchy, and confirm each candidate's meaning from its fully specified name and defining relationships. Use dedicated mapping tooling such as Snap2SNOMED rather than spreadsheets, match the level of review to the clinical risk, and publish the result as a versioned FHIR ConceptMap or map reference set.",
     "keyPoints": [
       "<strong>Rules:</strong> document the direction, patterns, relationship types and no-match policy.",
       "<strong>Source:</strong> resolve abbreviations and duplicates before mapping.",
@@ -1241,7 +1241,7 @@
     ]
   },
   "I087": {
-    "answer": "Best practice is to integrate a FHIR terminology service, so that the clinical system expands the value set from its ECL definition at runtime and gets current preferred terms in the user's language. Where that is not possible, use a terminology server to expand the value set and export it with preferred terms in a structured format: a FHIR ValueSet with explicit entries, an RF2 reference set, or a simple list. A list of concept IDs alone is not a usable value set, and every static export must be refreshed on each release.",
+    "answer": "To deliver value sets to clinical systems, best practice is to integrate a FHIR terminology service, so that the clinical system expands the value set from its ECL definition at runtime and gets current preferred terms in the user's language. Where that is not possible, use a terminology server to expand the value set and export it with preferred terms in a structured format: a FHIR ValueSet with explicit entries, an RF2 reference set, or a simple list. A list of concept IDs alone is not a usable value set, and every static export must be refreshed on each release.",
     "keyPoints": [
       "<strong>Integrated:</strong> a FHIR ValueSet with ECL in its compose, resolved at runtime.",
       "<strong>Static:</strong> export with terms in a structured format, and plan the refresh.",
@@ -1256,7 +1256,7 @@
     ]
   },
   "I088": {
-    "answer": "Clinical records keep the concepts that were active when the data was recorded, so a query against the current release misses records coded with concepts that have since been inactivated. Run the query against the latest release and add the inactive concepts linked to the result through historical association reference sets. ECL history supplements do this directly, with profiles that trade precision against recall. Where they are not supported, join to the historical association tables, or resolve inactive concepts to their replacements during data preparation, keeping the original.",
+    "answer": "To include records coded with inactive SNOMED CT concepts in queries, recognise that clinical records keep the concepts that were active when the data was recorded, so a query against the current release misses records coded with concepts that have since been inactivated. Run the query against the latest release and add the inactive concepts linked to the result through historical association reference sets. ECL history supplements do this directly, with profiles that trade precision against recall. Where they are not supported, join to the historical association tables, or resolve inactive concepts to their replacements during data preparation, keeping the original.",
     "keyPoints": [
       "<strong>Default:</strong> an ECL query returns active concepts only.",
       "<strong>Supplement:</strong> add a history supplement (for example {{ + HISTORY }}), choosing a profile per use case.",
