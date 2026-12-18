@@ -986,7 +986,7 @@
     ]
   },
   "I068": {
-    "answer": "Use ECL attribute refinements to select concepts by meaning. For example, &lt;&lt; 71388002 |Procedure| : 363704007 |Procedure site| = &lt;&lt; 80891009 |Heart structure| selects procedures on the heart. Refinements make value sets, rules and analytics more precise than hierarchy-only expressions and also match postcoordinated expressions. Check the MRCM for which attributes apply to each domain, and review expansions with clinicians because formal definitions can produce unexpected but correct results.",
+    "answer": "Defining relationships are the attributes that describe what a SNOMED CT concept means - finding site, causative agent, morphology and others - and ECL lets you query on them directly for value sets, decision support rules and analytics. Use attribute refinements to select concepts by meaning: &lt;&lt; 71388002 |Procedure| : 363704007 |Procedure site| = &lt;&lt; 80891009 |Heart structure| selects procedures on the heart wherever they sit in the hierarchy, and also matches postcoordinated expressions. Check the MRCM for which attributes apply to each domain, and review expansions with clinicians because formal definitions can produce unexpected but correct results.",
     "keyPoints": [
       "<strong>Refine:</strong> combine subsumption with attributes such as finding site, morphology or causative agent.",
       "<strong>Concept model:</strong> use attributes valid for the domain, as defined in the MRCM.",
