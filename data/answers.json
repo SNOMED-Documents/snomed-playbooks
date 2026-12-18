@@ -1017,15 +1017,15 @@
     ]
   },
   "I070": {
-    "answer": "Treat migration as more than data conversion: decide scope, terminology strategy and approach per data domain, then convert. Clean up the source data first, because a map cannot fix poor-quality data. For coded data, use reviewed maps that go from the source code system to SNOMED CT, with a review level that matches the clinical risk. For free text, natural language processing can propose codes, but clinical review is needed before relying on the output. Keep the original data, preserve context and provenance, verify technically, against standards and clinically, and measure success against agreed objectives.",
+    "answer": "Separate the forward implementation (new records from go-live onward) from the historical conversion (existing data). The forward work is scoped by your chosen SNOMED CT use cases; the historical work is scoped by how much investment in retrospective data is justified. For historical data, choose an investment level: prospective only (convert nothing), partial (convert high-value or high-risk domains), or full (convert everything needed for continuity). Keep these tracks independent so the historical conversion does not delay the go-live. For each domain you do convert: clean the source data first, use reviewed maps with a review level that matches clinical risk, retain the original data and never overwrite it, and verify technically and clinically before cutover.",
     "keyPoints": [
-      "<strong>Scope:</strong> prioritise domains by clinical value against conversion effort.",
-      "<strong>Maps:</strong> use published maps where they fit your use case; build custom maps in dedicated tooling, constrained to the relevant hierarchy, and review automated or AI suggestions like any other mapper's work.",
-      "<strong>Preserve:</strong> retain original codes and text and record provenance for every converted record.",
-      "<strong>Verify:</strong> technical, standards conformance and clinical validation; run safety-critical domains in parallel.",
-      "<strong>Plan ahead:</strong> align with your release cadence so migrated data does not start out of date."
+      "<strong>Two tracks:</strong> forward implementation and historical conversion are separate decisions; agree each independently.",
+      "<strong>Investment level:</strong> prospective only, partial, or full — choose based on clinical value and cost, not the assumption that everything must be converted.",
+      "<strong>Timing:</strong> do not tie the go-live to the completion of historical conversion.",
+      "<strong>Maps:</strong> use published maps where they fit; build custom maps in dedicated tooling, review automated or AI suggestions like any other mapper's work.",
+      "<strong>Preserve:</strong> retain original codes and text with provenance for every converted record; never overwrite, as original data has stronger medico-legal standing and is needed if conversion errors are found later."
     ],
-    "pitfall": "Common mistakes are treating migration as purely technical, assuming a published map fits your use case without review, and discarding the original data after conversion.",
+    "pitfall": "Two common mistakes: tying the forward go-live to the historical conversion (which delays clinical benefit and adds risk), and assuming all historical data must be converted (the value rarely justifies the cost for older records).",
     "playbooks": [
       "migration",
       "mapping"
