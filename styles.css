@@ -544,7 +544,46 @@ div:has(> .role-iq-link) { display: flex; flex-direction: column; align-items: f
 .overview-list li::marker { color: var(--text-muted, var(--text-secondary)); }
 .overview-list strong { color: var(--text-primary); font-weight: 600; }
 
-.playbook-sections { display: grid; gap: 16px; }
+/* Playbook two-column layout */
+.pb-layout {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 24px;
+  align-items: start;
+}
+.playbook-sections { display: grid; gap: 16px; min-width: 0; }
+
+/* Sticky right sidebar */
+.pb-sidebar {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pb-sidebar-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-left: 2px solid var(--border);
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  line-height: 1.3;
+}
+.pb-sidebar-link:hover { color: var(--text-primary); border-left-color: var(--border-hover); }
+.pb-sidebar-link.active { color: var(--text-primary); border-left-color: var(--accent); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .pb-layout { grid-template-columns: 1fr; }
+  .pb-sidebar { display: none; }
+}
 .pb-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);

@@ -427,6 +427,15 @@ function renderPlaybook(id) {
   // Determine back link - use history or default to browse
   document.getElementById('playbook-back').onclick = () => history.back();
 
+  const sections = [
+    ['pb-sec-decisions', 'Considerations', pb.decisions.length],
+    pb.errorHandling ? ['pb-sec-errors', 'Error resolution', pb.errorHandling.scenarios.length] : null,
+    ['pb-sec-steps', 'Steps', pb.steps.filter(s => !s.sameNumberAsPrevious).length],
+    ['pb-sec-deps', 'Dependencies', pb.dependencies.length],
+    ['pb-sec-pitfalls', 'Pitfalls', pb.pitfalls.length],
+    ['pb-sec-resources', 'Resources', pb.resources.length],
+  ].filter(Boolean);
+
   const content = document.getElementById('playbook-content');
   content.innerHTML = `
     <div class="playbook-header pb-header-${pb.color}">
@@ -441,19 +450,13 @@ function renderPlaybook(id) {
     ${renderOverview(pb.overview)}
 
     <nav class="pb-section-nav" aria-label="Sections in this playbook">
-      ${[
-        ['pb-sec-decisions', 'Before you start', pb.decisions.length],
-        pb.errorHandling ? ['pb-sec-errors', 'Error resolution', pb.errorHandling.scenarios.length] : null,
-        ['pb-sec-steps', 'Implementation steps', pb.steps.filter(s => !s.sameNumberAsPrevious).length],
-        ['pb-sec-deps', 'Dependencies', pb.dependencies.length],
-        ['pb-sec-pitfalls', 'Common pitfalls', pb.pitfalls.length],
-        ['pb-sec-resources', 'Resources', pb.resources.length],
-      ].filter(Boolean).map(([sid, label, n]) =>
+      ${sections.map(([sid, label, n]) =>
         `<button type="button" class="pb-nav-link" data-target="${sid}">${label}<span class="pb-nav-count">${n}</span></button>`
       ).join('')}
     </nav>
 
-    <div class="playbook-sections">
+    <div class="pb-layout">
+      <div class="playbook-sections">
 
       <!-- Related questions -->
       ${related.length ? `
@@ -610,20 +613,47 @@ function renderPlaybook(id) {
         </div>
       </div>
 
+      </div><!-- /playbook-sections -->
 
-    </div>
+      <aside class="pb-sidebar" aria-label="Jump to section">
+        ${sections.map(([sid, label]) =>
+          `<button type="button" class="pb-sidebar-link" data-target="${sid}">${label}</button>`
+        ).join('')}
+      </aside>
+    </div><!-- /pb-layout -->
   `;
   wirePlaybookLayout(content);
 }
 
 function wirePlaybookLayout(root) {
-  // Section links (buttons, so the #/playbook/... route is untouched)
-  root.querySelectorAll('.pb-nav-link').forEach(btn => {
+  // All section-jump buttons (top nav + sidebar)
+  root.querySelectorAll('.pb-nav-link, .pb-sidebar-link').forEach(btn => {
     btn.addEventListener('click', () => {
       const el = document.getElementById(btn.dataset.target);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  // Scroll-spy: highlight the sidebar link for the section nearest the top
+  const sectionEls = [...root.querySelectorAll('.pb-sidebar-link')].map(btn => ({
+    btn,
+    target: document.getElementById(btn.dataset.target),
+  })).filter(x => x.target);
+
+  if (!sectionEls.length) return;
+
+  const updateActive = () => {
+    const scrollY = window.scrollY + 140;
+    let active = sectionEls[0];
+    for (const item of sectionEls) {
+      if (item.target.getBoundingClientRect().top + window.scrollY <= scrollY) active = item;
+    }
+    sectionEls.forEach(({ btn }) => btn.classList.remove('active'));
+    active.btn.classList.add('active');
+  };
+
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
 }
 
 // Overview: split on blank lines; first paragraph is styled as a lead
