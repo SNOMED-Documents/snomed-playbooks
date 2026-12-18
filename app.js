@@ -449,12 +449,6 @@ function renderPlaybook(id) {
 
     ${renderOverview(pb.overview)}
 
-    <nav class="pb-section-nav" aria-label="Sections in this playbook">
-      ${sections.map(([sid, label, n]) =>
-        `<button type="button" class="pb-nav-link" data-target="${sid}">${label}<span class="pb-nav-count">${n}</span></button>`
-      ).join('')}
-    </nav>
-
     <div class="pb-layout">
       <div class="playbook-sections">
 
