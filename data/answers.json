@@ -178,6 +178,7 @@
       "<strong>Purpose:</strong> name the purpose first: content, translation, mapping, or configuration.",
       "<strong>Foundation:</strong> obtain a namespace from your NRC or SNOMED International, create a module, and record its dependencies.",
       "<strong>Tooling:</strong> use Simplex for subsets, translations, simple maps and minimally modeled concepts, or the Authoring Platform where you have access, or a commercial tool.",
+      "<strong>RF2 release:</strong> all extension types require tooling that can generate a spec-compliant RF2 release package.",
       "<strong>Maintain:</strong> review the extension against each release of its dependencies and retire content that new international content supersedes."
     ],
     "pitfall": "Common mistakes include assuming an extension is only for adding local concepts, and creating concepts without first searching existing content and considering a content request to your NRC.",
