@@ -1928,11 +1928,11 @@
       "Software provider",
       "Governance Lead"
     ],
-    "overview": "Migrating an organization to SNOMED CT is more than a data conversion project - it combines data conversion, system and workflow change, terminology governance, and clinical adoption, and treating it as purely technical work is a common root cause of failed or stalled migrations. This playbook covers deciding scope and approach, choosing a terminology strategy, managing legacy data quality, executing the rollout, and verifying the migration actually succeeded rather than just declaring it complete. It assumes a map from your legacy or local code system to SNOMED CT exists or is being built alongside this work - see the Mapping playbook for the technical work of building and maintaining that map itself, including tooling, relationship types, and QA.",
+    "overview": "Migrating an organization to SNOMED CT is more than a data conversion project - it combines data conversion, system and workflow change, terminology governance, and clinical adoption, and treating it as purely technical work is a common root cause of failed or stalled migrations. A useful framing is two relatively independent processes: looking forward (preparing systems so that new records are captured, stored and used with SNOMED CT from go-live) and looking back (deciding how much effort to invest in historical records). This playbook covers deciding scope and approach, choosing a terminology strategy, managing legacy data quality, executing the rollout, and verifying the migration actually succeeded rather than just declaring it complete. It assumes a map from your legacy or local code system to SNOMED CT exists or is being built alongside this work - see the Mapping playbook for the technical work of building and maintaining that map itself, including tooling, relationship types, and QA.",
     "decisions": [
       {
         "question": "What is driving this migration, and how much scope should the first phase cover?",
-        "guidance": "Migrations are typically driven by one or more of eight strategic objectives - comprehensive system integration, AI and advanced clinical decision support, standards-based interoperability, legacy data preservation, data quality and governance improvement, keeping pace with the biannual SNOMED CT release cycle, specialty content support, and clinical user adoption. Identify which of these - and which underlying driver (a regulatory deadline, clinical ambition, a greenfield build, or a multi-provider programme) - applies before scoping. Favor a contained first phase (for example, allergies alone) over pursuing all objectives simultaneously; pick three or four objectives you can measure, not all eight at once."
+        "guidance": "Migrations are typically driven by one or more of eight strategic objectives - comprehensive system integration, AI and advanced clinical decision support, standards-based interoperability, legacy data preservation, data quality and governance improvement, version management (deciding which SNOMED CT releases to adopt and managing each one), specialty content support, and clinical user adoption. Identify which of these - and which underlying driver (a regulatory deadline, clinical ambition, a greenfield build, or a multi-provider programme) - applies before scoping. Favor a contained first phase (for example, allergies alone) over pursuing all objectives simultaneously; pick three or four objectives you can measure, not all eight at once."
       },
       {
         "question": "Will SNOMED CT be a reference terminology or a primary terminology, for each data domain?",
@@ -1940,11 +1940,15 @@
       },
       {
         "question": "Is this a data migration, a system migration, or both?",
-        "guidance": "Data migration (converting historical records) and system migration (changing the tools and workflows clinicians use) are distinct axes with different risks and stakeholders - conflating them creates avoidable failure. Consider the four patterns this produces: full modernisation (both together), behind-the-scenes migration (data only, workflow unchanged), partial system migration (some workflows change, data conversion partial), and phased hybrid (staggered by domain or department). Also decide whether a minimum viable migration - a deliberately narrow scope delivering a defined subset of value quickly - meets your immediate need, understanding what it does not deliver, rather than treating it as a permanent end state."
+        "guidance": "Data migration (converting historical records) and system migration (changing the tools and workflows clinicians use) are distinct axes with different risks and stakeholders - conflating them creates avoidable failure. Four patterns result: full modernisation (both together), behind-the-scenes migration (data only, workflow unchanged), targeted system migration (selected workflows migrated, all historical data converted), and phased hybrid (data first, then progressive system change). Also decide whether a minimum viable migration - a deliberately narrow scope - meets your immediate need rather than treating it as a permanent end state."
+      },
+      {
+        "question": "How much will you invest in historical data, separately from preparing for new records?",
+        "guidance": "Treat looking back as its own decision, set at one of three levels. Level 1, prospective only: coded historical data is not migrated; earlier records stay available read-only and SNOMED CT is used for new records from go-live - lowest effort, but historical and new data cannot be queried together using SNOMED CT. Level 2, partial migration: map historical data where it can be mapped safely, accepting some loss of detail; unmapped data stays available in its original form. Level 3, full migration: a full mapping, review and revision process so all coded historical data carries SNOMED CT codes - highest effort and longest timeline, needs full three-tier validation. The level can vary by data type and age; keep data that can affect current care (allergies, chronic conditions, surgical history, immunisations) available to clinicians, and consider a higher level for it."
       },
       {
         "question": "What data migration strategy and rollout timing fits your risk tolerance and resources?",
-        "guidance": "Four data migration strategies trade off upfront effort against ongoing cost: full FHIR conversion (highest upfront effort, lowest ongoing cost), API integration/facade (lower upfront effort, higher ongoing cost), strategic archiving of low-value historical data, and a hybrid approach combining these by data type and age (typically 30-50% cheaper than converting everything the same way). Separately, choose a rollout timing approach: an API-first bridge, a microservices migration, a big bang cutover with a safety net, or a phased departmental rollout - the most common pattern for larger organizations. Make these two choices together, not independently."
+        "guidance": "Four data migration strategies trade off upfront effort against ongoing cost: full FHIR conversion (highest upfront effort, lowest ongoing cost), API integration/facade (lower upfront effort, higher ongoing cost), strategic archiving of low-value historical data, and a hybrid approach combining these by data type and age (typically 30-50% cheaper than converting everything the same way). Each strategy carries out a looking-back level: archiving or read-only access for Level 1; full conversion of what can be mapped safely, with the rest archived or behind an API, for Level 2; and full conversion with three-tier validation for Level 3. Separately, choose a rollout timing approach: an API-first bridge, a microservices migration, a big bang cutover with a safety net, or a phased departmental rollout - the most common pattern for larger organizations. Make these two choices together, not independently."
       },
       {
         "question": "What is the risk assessment across every affected domain, and what mitigates each risk?",
@@ -1970,22 +1974,20 @@
       },
       {
         "title": "Choose a data migration strategy",
-        "description": "Select how historical data will be converted, matching your risk tolerance, timeline, and available resources.",
+        "description": "Select how historical data will be handled to deliver the looking-back level chosen for each data type, matching your risk tolerance, timeline, and available resources.",
         "options": [
           {
             "label": "FULL FHIR CONVERSION",
             "points": [
               "Convert all in-scope historical data to FHIR resources with SNOMED CT coding upfront",
-              "Highest upfront effort (typically 8-15 months) but lowest ongoing maintenance cost",
-              "Best suited to a clear long-term commitment to FHIR as the system of record"
+              "Highest upfront effort (typically 8-15 months) but lowest ongoing maintenance cost"
             ]
           },
           {
             "label": "API INTEGRATION / FACADE",
             "points": [
               "Leave historical data in the legacy system and expose it through an API or facade that translates on demand",
-              "Lower upfront effort (typically 2-4 months) but higher ongoing operational cost",
-              "Useful when the legacy system must keep running alongside new SNOMED CT-based capability"
+              "Lower upfront effort (typically 2-4 months) but higher ongoing operational cost"
             ]
           },
           {
@@ -1993,7 +1995,8 @@
             "points": [
               "Archive low-value historical data in its original form rather than converting it",
               "Appropriate for data with limited ongoing clinical or reporting value",
-              "Reduces conversion effort but forfeits SNOMED CT-based access to the archived data"
+              "Reduces conversion effort but forfeits SNOMED CT-based access to the archived data",
+              "Not appropriate for allergies, chronic conditions, surgical history, immunisations, or any data that could affect current care; where possible, archive in FHIR format to preserve future compatibility"
             ]
           },
           {
@@ -2021,9 +2024,8 @@
           {
             "label": "MICROSERVICES MIGRATION",
             "points": [
-              "Migrate one bounded capability (for example, allergy recording) into an independent service at a time",
-              "Limits the blast radius of any single migration step and allows incremental rollback",
-              "Suits organizations already moving toward a service-oriented architecture"
+              "Migrate the terminology service first, then one clinical domain (for example, allergy recording) at a time",
+              "Limits the blast radius of any single migration step and allows incremental rollback"
             ]
           },
           {
@@ -2031,7 +2033,8 @@
             "points": [
               "Cut over all in-scope systems and data at a single go-live date",
               "Requires a tested rollback plan and parallel running of safety-critical data beforehand",
-              "Fastest route to a single, consistent SNOMED CT system of record, but the highest single-event risk"
+              "Fastest route to a single, consistent SNOMED CT system of record, but the highest single-event risk",
+              "Suits smaller organizations with a bounded, clean migration scope"
             ]
           },
           {
@@ -2046,7 +2049,7 @@
       },
       {
         "title": "Apply the five data-migration principles regardless of strategy",
-        "description": "Whichever strategy and timing you choose, apply these principles consistently: retain the original data rather than discarding it after conversion; preserve clinical context (status, verification status, category, and post-coordination where a single SNOMED CT concept cannot capture the original detail); track provenance for every converted record (source system, conversion date, process version, mapping rules applied, and validation outcome, recorded for example in a FHIR Provenance resource); validate at all three verification tiers before relying on the data clinically; and plan for ongoing change rather than treating the migration as a one-time event."
+        "description": "Whichever strategy and timing you choose, apply these principles consistently: retain the original data and never overwrite or delete it, since it has stronger medico-legal standing and is needed for re-conversion if mapping errors are found; preserve clinical context (status, verification status, category, and post-coordination where a single SNOMED CT concept cannot capture the original detail); track provenance for every converted record (source system, conversion date, process version, mapping rules applied, and validation outcome, recorded for example in a FHIR Provenance resource); validate at all three verification tiers before relying on the data clinically; and plan for ongoing change rather than treating the migration as a one-time event."
       },
       {
         "title": "Verify at all three tiers before relying on migrated data clinically",
@@ -2054,7 +2057,7 @@
       },
       {
         "title": "Measure success against the objectives set in phase one, and establish ongoing governance",
-        "description": "For each objective selected at the start, set a baseline and target and measure again at go-live, 3 months, and 12 months (example measurable targets: drug-allergy alert accuracy, FHIR conformance rate, data exchange success rate, SNOMED CT coverage on the problem list, semantic search coverage). Migration is not a one-time event: establish release management aligned to the biannual SNOMED CT release cycle (impact assessment, staging, rollback plan), ongoing value-set and data-quality monitoring, and a named terminology governance owner. See the <a href=\"#/playbook/governance\">Governance playbook</a> for release management guidance."
+        "description": "For each objective selected at the start, set a baseline and target and measure again at go-live, 3 months, and 12 months (example measurable targets: drug-allergy alert accuracy, FHIR conformance rate, data exchange success rate, SNOMED CT coverage on the problem list, semantic search coverage). Migration is not a one-time event: establish release management for each SNOMED CT release you adopt (the International Edition is released monthly; national editions often follow their own cycle) covering impact assessment, staging, and rollback plan, ongoing value-set and data-quality monitoring, and a named terminology governance owner. Complete the <a href=\"https://docs.snomed.org/snomed-ct-practical-guides/implementation-maturity-framework-guide\" target=\"_blank\" rel=\"noopener\">Implementation Maturity Framework</a> self-assessment at the start as a baseline, and repeat it at major milestones to decide where to invest next. See the <a href=\"#/playbook/governance\">Governance playbook</a> for release management guidance."
       }
     ],
     "dependencies": [
@@ -2083,13 +2086,20 @@
       "Treating migration as purely a data conversion project - system and workflow change, terminology governance, and clinical adoption are just as consequential, and user adoption is consistently identified as a root cause when migrations fail",
       "Attempting all eight strategic objectives simultaneously instead of a contained, measurable first phase",
       "Conflating data migration and system migration decisions - they carry different risk profiles and need different stakeholders in the room",
+      "Tying the forward implementation to the historical conversion: delaying a well-designed forward implementation until a full historical conversion is ready, or assuming a modest forward implementation rules out a thorough historical migration",
       "Treating all legacy data as equally worth converting, instead of applying a value-effort assessment and choosing a hybrid strategy where it saves effort",
+      "Archiving data that can affect current care, such as allergies, chronic conditions, surgical history and immunisations, because it is old",
       "Assuming a standard published map (such as ICD-10-CM, RxNorm, or LOINC to SNOMED CT) fits your use case without reviewing it in context",
       "Decommissioning a legacy system for safety-critical data (such as allergies) without a parallel-running verification period first",
       "Staying indefinitely at minimum viable migration scope with no plan to expand it, or treating it as a final state rather than a deliberate first step",
       "No ongoing terminology governance after go-live - maps age and value sets drift without a named owner and a release-aligned review process"
     ],
     "resources": [
+      {
+        "type": "Guide",
+        "title": "Migrating to SNOMED CT: A Practical Guide",
+        "url": "https://docs.snomed.org/snomed-ct-practical-guides/migration-guide"
+      },
       {
         "type": "Guide",
         "title": "Terminology Services options",
@@ -2109,9 +2119,14 @@
         "type": "Demo",
         "title": "Implementation Maturity Framework",
         "url": "https://ihtsdo.github.io/sct-implementation-demonstrator/#/maturity"
+      },
+      {
+        "type": "Guide",
+        "title": "Implementation Maturity Framework guide",
+        "url": "https://docs.snomed.org/snomed-ct-practical-guides/implementation-maturity-framework-guide"
       }
     ],
-    "status": "draft"
+    "status": "published"
   },
   "governance": {
     "title": "Governance and quality assurance",
