@@ -386,9 +386,10 @@ function renderBrowse(perspective, activeFilter, activeRole) {
     <div class="filter-row filter-row-roles"><span class="filter-row-label">Role</span>${roleRow}</div>
     <div class="filter-row"><span class="filter-row-label">Topic</span>${catRow}</div>
     <div class="filter-row filter-row-search">
-      <input id="q-search" type="search" class="q-search-input" placeholder="Search questions…" autocomplete="off" oninput="renderQuestionList()" value="">
+      <input id="q-search" type="search" class="q-search-input" placeholder="Search questions…" autocomplete="off" value="">
     </div>
   `;
+  document.getElementById('q-search').addEventListener('input', renderQuestionList);
 
   function renderQuestionList() {
     const term = (document.getElementById('q-search').value || '').toLowerCase().trim();
